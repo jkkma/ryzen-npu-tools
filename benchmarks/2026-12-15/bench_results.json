@@ -1,0 +1,836 @@
+{
+  "gemma_cold_short": {
+    "before": {
+      "wall_s": {
+        "n": 3,
+        "median": 7.5189,
+        "mean": 7.5134,
+        "min": 7.4263,
+        "max": 7.595,
+        "samples": [
+          7.595,
+          7.4263,
+          7.5189
+        ]
+      },
+      "load_s": {
+        "n": 3,
+        "median": 5.97,
+        "mean": 5.99,
+        "min": 5.96,
+        "max": 6.04,
+        "samples": [
+          6.04,
+          5.96,
+          5.97
+        ]
+      },
+      "ttft_ms": {
+        "n": 3,
+        "median": 548.93,
+        "mean": 549.1567,
+        "min": 548.92,
+        "max": 549.62,
+        "samples": [
+          548.92,
+          548.93,
+          549.62
+        ]
+      },
+      "prefill_tps": {
+        "n": 3,
+        "median": 45.59,
+        "mean": 45.57,
+        "min": 45.53,
+        "max": 45.59,
+        "samples": [
+          45.59,
+          45.59,
+          45.53
+        ]
+      },
+      "decode_tps": {
+        "n": 3,
+        "median": 14.19,
+        "mean": 14.1733,
+        "min": 14.09,
+        "max": 14.24,
+        "samples": [
+          14.24,
+          14.09,
+          14.19
+        ]
+      },
+      "sample_out_snippet": "[FLM]  Prefill chunk 1/1 with 25 tokens Two plus two equals four. \u001b[31m[FLM]  Creating checkpoint at context length 32\u001b[0m   Verbose:    Total tokens:        31 (0.09%)   TTFT:                549.62 ms   Prefill speed:       45.53 tokens/s "
+    },
+    "after": {
+      "wall_s": {
+        "n": 3,
+        "median": 4.3766,
+        "mean": 4.561,
+        "min": 4.3687,
+        "max": 4.9377,
+        "samples": [
+          4.3687,
+          4.9377,
+          4.3766
+        ]
+      },
+      "load_s": {
+        "n": 3,
+        "median": 2.87,
+        "mean": 3.0567,
+        "min": 2.87,
+        "max": 3.43,
+        "samples": [
+          2.87,
+          3.43,
+          2.87
+        ]
+      },
+      "ttft_ms": {
+        "n": 3,
+        "median": 526.89,
+        "mean": 532.02,
+        "min": 525.56,
+        "max": 543.61,
+        "samples": [
+          525.56,
+          543.61,
+          526.89
+        ]
+      },
+      "prefill_tps": {
+        "n": 3,
+        "median": 47.5,
+        "mean": 47.05,
+        "min": 46.04,
+        "max": 47.61,
+        "samples": [
+          47.61,
+          46.04,
+          47.5
+        ]
+      },
+      "decode_tps": {
+        "n": 3,
+        "median": 14.17,
+        "mean": 14.1467,
+        "min": 14.09,
+        "max": 14.18,
+        "samples": [
+          14.09,
+          14.17,
+          14.18
+        ]
+      },
+      "sample_out_snippet": "[FLM]  Prefill chunk 1/1 with 25 tokens Two plus two equals four. \u001b[31m[FLM]  Creating checkpoint at context length 32\u001b[0m   Verbose:    Total tokens:        31 (0.09%)   TTFT:                526.89 ms   Prefill speed:       47.50 tokens/s "
+    }
+  },
+  "gemma_hot_short": {
+    "before": {
+      "wall_s": {
+        "n": 3,
+        "median": 4.411,
+        "mean": 4.5236,
+        "min": 4.3362,
+        "max": 4.8236,
+        "samples": [
+          4.8236,
+          4.411,
+          4.3362
+        ]
+      },
+      "load_s": {
+        "n": 3,
+        "median": 2.8,
+        "mean": 2.9567,
+        "min": 2.79,
+        "max": 3.28,
+        "samples": [
+          3.28,
+          2.79,
+          2.8
+        ]
+      },
+      "ttft_ms": {
+        "n": 3,
+        "median": 549.32,
+        "mean": 549.2033,
+        "min": 547.88,
+        "max": 550.41,
+        "samples": [
+          549.32,
+          547.88,
+          550.41
+        ]
+      },
+      "prefill_tps": {
+        "n": 3,
+        "median": 45.57,
+        "mean": 45.5733,
+        "min": 45.47,
+        "max": 45.68,
+        "samples": [
+          45.57,
+          45.68,
+          45.47
+        ]
+      },
+      "decode_tps": {
+        "n": 3,
+        "median": 14.09,
+        "mean": 14.1267,
+        "min": 14.07,
+        "max": 14.22,
+        "samples": [
+          14.07,
+          14.09,
+          14.22
+        ]
+      },
+      "sample_out_snippet": "[FLM]  Prefill chunk 1/1 with 25 tokens Two plus two equals four. \u001b[31m[FLM]  Creating checkpoint at context length 32\u001b[0m   Verbose:    Total tokens:        31 (0.09%)   TTFT:                550.41 ms   Prefill speed:       45.47 tokens/s "
+    },
+    "after": {
+      "wall_s": {
+        "n": 3,
+        "median": 4.2856,
+        "mean": 4.3784,
+        "min": 4.226,
+        "max": 4.6235,
+        "samples": [
+          4.6235,
+          4.2856,
+          4.226
+        ]
+      },
+      "load_s": {
+        "n": 3,
+        "median": 2.76,
+        "mean": 2.7633,
+        "min": 2.76,
+        "max": 2.77,
+        "samples": [
+          2.76,
+          2.77,
+          2.76
+        ]
+      },
+      "ttft_ms": {
+        "n": 3,
+        "median": 527.14,
+        "mean": 531.1967,
+        "min": 520.93,
+        "max": 545.52,
+        "samples": [
+          545.52,
+          527.14,
+          520.93
+        ]
+      },
+      "prefill_tps": {
+        "n": 3,
+        "median": 47.48,
+        "mean": 47.1367,
+        "min": 45.88,
+        "max": 48.05,
+        "samples": [
+          45.88,
+          47.48,
+          48.05
+        ]
+      },
+      "decode_tps": {
+        "n": 3,
+        "median": 14.18,
+        "mean": 14.1533,
+        "min": 14.06,
+        "max": 14.22,
+        "samples": [
+          14.18,
+          14.22,
+          14.06
+        ]
+      },
+      "sample_out_snippet": "[FLM]  Prefill chunk 1/1 with 25 tokens The answer is four. \u001b[31m[FLM]  Creating checkpoint at context length 31\u001b[0m   Verbose:    Total tokens:        30 (0.09%)   TTFT:                520.93 ms   Prefill speed:       48.05 tokens/s   Deco"
+    }
+  },
+  "gemma_hot_long_1100tok": {
+    "before": {
+      "wall_s": {
+        "n": 3,
+        "median": 6.4258,
+        "mean": 6.658,
+        "min": 6.3732,
+        "max": 7.175,
+        "samples": [
+          7.175,
+          6.3732,
+          6.4258
+        ]
+      },
+      "load_s": {
+        "n": 3,
+        "median": 2.8,
+        "mean": 3.0233,
+        "min": 2.77,
+        "max": 3.5,
+        "samples": [
+          3.5,
+          2.8,
+          2.77
+        ]
+      },
+      "ttft_ms": {
+        "n": 3,
+        "median": 1140.0,
+        "mean": 1140.0,
+        "min": 1140.0,
+        "max": 1140.0,
+        "samples": [
+          1140.0,
+          1140.0,
+          1140.0
+        ]
+      },
+      "prefill_tps": {
+        "n": 3,
+        "median": 1276.4,
+        "mean": 1278.86,
+        "min": 1275.97,
+        "max": 1284.21,
+        "samples": [
+          1275.97,
+          1284.21,
+          1276.4
+        ]
+      },
+      "decode_tps": {
+        "n": 3,
+        "median": 13.07,
+        "mean": 13.0667,
+        "min": 13.05,
+        "max": 13.08,
+        "samples": [
+          13.05,
+          13.07,
+          13.08
+        ]
+      },
+      "sample_out_snippet": "[FLM]  Prefill chunk 1/1 with 1458 tokens The three main hardware components mentioned are the Ryzen AI XDNA2 accelerator, host Zen 5 cores, and unified memory. \u001b[31m[FLM]  Creating checkpoint at context length 1484\u001b[0m   Verbose:    Total "
+    },
+    "after": {
+      "wall_s": {
+        "n": 3,
+        "median": 6.2624,
+        "mean": 6.2724,
+        "min": 6.2379,
+        "max": 6.317,
+        "samples": [
+          6.317,
+          6.2379,
+          6.2624
+        ]
+      },
+      "load_s": {
+        "n": 3,
+        "median": 2.76,
+        "mean": 2.76,
+        "min": 2.75,
+        "max": 2.77,
+        "samples": [
+          2.76,
+          2.75,
+          2.77
+        ]
+      },
+      "ttft_ms": {
+        "n": 3,
+        "median": 1070.0,
+        "mean": 1070.0,
+        "min": 1070.0,
+        "max": 1070.0,
+        "samples": [
+          1070.0,
+          1070.0,
+          1070.0
+        ]
+      },
+      "prefill_tps": {
+        "n": 3,
+        "median": 1367.37,
+        "mean": 1367.2933,
+        "min": 1363.84,
+        "max": 1370.67,
+        "samples": [
+          1367.37,
+          1370.67,
+          1363.84
+        ]
+      },
+      "decode_tps": {
+        "n": 3,
+        "median": 13.08,
+        "mean": 13.08,
+        "min": 13.07,
+        "max": 13.09,
+        "samples": [
+          13.08,
+          13.07,
+          13.09
+        ]
+      },
+      "sample_out_snippet": "[FLM]  Prefill chunk 1/1 with 1458 tokens The three main hardware components mentioned are the Ryzen AI XDNA2 accelerator, Zen 5 cores, and unified memory. \u001b[31m[FLM]  Creating checkpoint at context length 1483\u001b[0m   Verbose:    Total token"
+    }
+  },
+  "gemma_hot_vision_1080p": {
+    "before": {
+      "wall_s": {
+        "n": 3,
+        "median": 6.8249,
+        "mean": 6.7106,
+        "min": 6.3973,
+        "max": 6.9096,
+        "samples": [
+          6.9096,
+          6.3973,
+          6.8249
+        ]
+      },
+      "load_s": {
+        "n": 3,
+        "median": 2.78,
+        "mean": 2.78,
+        "min": 2.77,
+        "max": 2.79,
+        "samples": [
+          2.77,
+          2.78,
+          2.79
+        ]
+      },
+      "ttft_ms": {
+        "n": 3,
+        "median": 1160.0,
+        "mean": 1163.3333,
+        "min": 1160.0,
+        "max": 1170.0,
+        "samples": [
+          1170.0,
+          1160.0,
+          1160.0
+        ]
+      },
+      "prefill_tps": {
+        "n": 3,
+        "median": 255.91,
+        "mean": 256.9633,
+        "min": 255.4,
+        "max": 259.58,
+        "samples": [
+          259.58,
+          255.4,
+          255.91
+        ]
+      },
+      "decode_tps": {
+        "n": 3,
+        "median": 13.74,
+        "mean": 13.7433,
+        "min": 13.7,
+        "max": 13.79,
+        "samples": [
+          13.7,
+          13.74,
+          13.79
+        ]
+      },
+      "sample_out_snippet": "**Title:** QUARTERLY NPU PERFORMANCE REPORT 2026 **Architecture:** AMD RYZEN AI 9 365 XDNA2 \u001b[31m[FLM]  Creating checkpoint at context length 317\u001b[0m   Verbose:    Total tokens:        316 (0.96%)   TTFT:                1.16 s   Prefill spe"
+    },
+    "after": {
+      "wall_s": {
+        "n": 3,
+        "median": 6.7146,
+        "mean": 6.8334,
+        "min": 6.5399,
+        "max": 7.2455,
+        "samples": [
+          6.7146,
+          6.5399,
+          7.2455
+        ]
+      },
+      "load_s": {
+        "n": 3,
+        "median": 2.76,
+        "mean": 2.76,
+        "min": 2.76,
+        "max": 2.76,
+        "samples": [
+          2.76,
+          2.76,
+          2.76
+        ]
+      },
+      "ttft_ms": {
+        "n": 3,
+        "median": 1090.0,
+        "mean": 1090.0,
+        "min": 1090.0,
+        "max": 1090.0,
+        "samples": [
+          1090.0,
+          1090.0,
+          1090.0
+        ]
+      },
+      "prefill_tps": {
+        "n": 3,
+        "median": 277.19,
+        "mean": 276.4733,
+        "min": 275.02,
+        "max": 277.21,
+        "samples": [
+          275.02,
+          277.21,
+          277.19
+        ]
+      },
+      "decode_tps": {
+        "n": 3,
+        "median": 13.74,
+        "mean": 13.7267,
+        "min": 13.64,
+        "max": 13.8,
+        "samples": [
+          13.74,
+          13.8,
+          13.64
+        ]
+      },
+      "sample_out_snippet": "The title is: **QUARTERLY NPU PERFORMANCE REPORT 2026** The architecture line is: **AMD RYZEN AI 9 365 XDNA2** \u001b[31m[FLM]  Creating checkpoint at context length 324\u001b[0m   Verbose:    Total tokens:        323 (0.99%)   TTFT:                1"
+    }
+  },
+  "tr_cold_disk_short_wav": {
+    "before": {
+      "wall_s": {
+        "n": 3,
+        "median": 2.5471,
+        "mean": 2.5467,
+        "min": 2.5304,
+        "max": 2.5626,
+        "samples": [
+          2.5626,
+          2.5471,
+          2.5304
+        ]
+      },
+      "output": "Welcome to the Local Speech Benchmark. The quarterly engineering review starts at 9 30 tomorrow morning in Building 4. Please bring the updated latency numbers and power measurements for the Neural Processing Unit.",
+      "all_equal": true
+    },
+    "after_oneshot": {
+      "wall_s": {
+        "n": 3,
+        "median": 1.7385,
+        "mean": 1.7448,
+        "min": 1.7364,
+        "max": 1.7596,
+        "samples": [
+          1.7596,
+          1.7364,
+          1.7385
+        ]
+      },
+      "output": "Welcome to the Local Speech Benchmark. The quarterly engineering review starts at 9 30 tomorrow morning in Building 4. Please bring the updated latency numbers and power measurements for the Neural Processing Unit.",
+      "all_equal": true
+    },
+    "after_default_first": {
+      "wall_s": {
+        "n": 3,
+        "median": 1.6497,
+        "mean": 1.6502,
+        "min": 1.6466,
+        "max": 1.6544,
+        "samples": [
+          1.6497,
+          1.6466,
+          1.6544
+        ]
+      },
+      "output": "Welcome to the Local Speech Benchmark. The quarterly engineering review starts at 9 30 tomorrow morning in Building 4. Please bring the updated latency numbers and power measurements for the Neural Processing Unit.",
+      "all_equal": true
+    }
+  },
+  "tr_hot_short_wav": {
+    "before": {
+      "wall_s": {
+        "n": 3,
+        "median": 1.7431,
+        "mean": 1.7499,
+        "min": 1.742,
+        "max": 1.7645,
+        "samples": [
+          1.7431,
+          1.7645,
+          1.742
+        ]
+      },
+      "output": "Welcome to the Local Speech Benchmark. The quarterly engineering review starts at 9 30 tomorrow morning in Building 4. Please bring the updated latency numbers and power measurements for the Neural Processing Unit.",
+      "all_equal": true
+    },
+    "after_oneshot": {
+      "wall_s": {
+        "n": 3,
+        "median": 1.6613,
+        "mean": 1.6813,
+        "min": 1.6602,
+        "max": 1.7222,
+        "samples": [
+          1.6613,
+          1.7222,
+          1.6602
+        ]
+      },
+      "output": "Welcome to the Local Speech Benchmark. The quarterly engineering review starts at 9 30 tomorrow morning in Building 4. Please bring the updated latency numbers and power measurements for the Neural Processing Unit.",
+      "all_equal": true
+    },
+    "after_warm": {
+      "wall_s": {
+        "n": 5,
+        "median": 0.3836,
+        "mean": 0.3828,
+        "min": 0.3752,
+        "max": 0.3962,
+        "samples": [
+          0.3752,
+          0.3962,
+          0.3836,
+          0.3836,
+          0.3754
+        ]
+      },
+      "output": "Welcome to the Local Speech Benchmark. The quarterly engineering review starts at 9 30 tomorrow morning in Building 4. Please bring the updated latency numbers and power measurements for the Neural Processing Unit.",
+      "all_equal": true
+    }
+  },
+  "tr_short_m4a": {
+    "before": {
+      "wall_s": {
+        "n": 3,
+        "median": 1.76,
+        "mean": 1.7543,
+        "min": 1.7418,
+        "max": 1.7611,
+        "samples": [
+          1.7418,
+          1.76,
+          1.7611
+        ]
+      },
+      "output": "Welcome to the Local Speech Benchmark. The quarterly engineering review starts at 9 30 tomorrow morning in Building 4. Please bring the updated latency numbers and power measurements for the Neural Processing Unit.",
+      "all_equal": true
+    },
+    "after_warm": {
+      "wall_s": {
+        "n": 5,
+        "median": 0.4358,
+        "mean": 0.4365,
+        "min": 0.4195,
+        "max": 0.4626,
+        "samples": [
+          0.4626,
+          0.4358,
+          0.4268,
+          0.4377,
+          0.4195
+        ]
+      },
+      "output": "Welcome to the Local Speech Benchmark. The quarterly engineering review starts at 9 30 tomorrow morning in Building 4. Please bring the updated latency numbers and power measurements for the Neural Processing Unit.",
+      "all_equal": true
+    }
+  },
+  "tr_long_m4a_vjson": {
+    "before": {
+      "wall_s": {
+        "n": 3,
+        "median": 2.5463,
+        "mean": 2.5512,
+        "min": 2.546,
+        "max": 2.5612,
+        "samples": [
+          2.546,
+          2.5463,
+          2.5612
+        ]
+      },
+      "output": "{\"task\":\"transcribe\",\"language\":\"english\",\"duration\":65.344,\"text\":\"Welcome to the extended local speech transcription benchmark for the neural processing unit. Section 1 covers system architecture. The processor includes four high performance cores and six efficiency cores alongside an eight column accelerator. Section 2 covers storage and memory behavior. Reading large model weights from disk requires careful buffering and page table management to reduce startup latency. Section 3 covers audio pipelines. Converting compressed recordings to 16 kHz mono PELS code modulation ensures consistent input frames for the encoder. Section 4 covers multi chunk decoding. Longer recordings are divided into overlapping windows so that attention memory stays bounded while maintaining word boundary accuracy. Section 5 covers verification and repeatability. Every optimization must preserve output correctness, fallback behavior, and clean process teardown after completion. Section 6 concludes the recording. Remember to verify hardware command submission counters and document exact reproduction steps with sample sizes and timing units.\",\"segments\":[{\"id\":0,\"seek\":0,\"start\":0.21,\"end\":7.78,\"text\":\"Welcome to the extended local speech transcription benchmark for the neural processing unit. Section 1 covers system architecture.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Welcome\",\"start\":0.21,\"end\":0.61},{\"word\":\"to\",\"start\":0.61,\"end\":0.77},{\"word\":\"the\",\"start\":0.77,\"end\":0.93},{\"word\":\"extended\",\"start\":0.93,\"end\":1.52},{\"word\":\"local\",\"start\":1.52,\"end\":1.84},{\"word\":\"speech\",\"start\":1.84,\"end\":2.22},{\"word\":\"transcription\",\"start\":2.23,\"end\":3.07},{\"word\":\"benchmark\",\"start\":3.07,\"end\":3.59},{\"word\":\"for\",\"start\":3.59,\"end\":3.75},{\"word\":\"the\",\"start\":3.75,\"end\":3.83},{\"word\":\"neural\",\"start\":3.83,\"end\":4.2},{\"word\":\"processing\",\"start\":4.2,\"end\":4.91},{\"word\":\"unit.\",\"start\":4.91,\"end\":5.32},{\"word\":\"Section\",\"start\":5.42,\"end\":5.92},{\"word\":\"1\",\"start\":5.92,\"end\":6.11},{\"word\":\"covers\",\"start\":6.11,\"end\":6.51},{\"word\":\"system\",\"start\":6.51,\"end\":6.86},{\"word\":\"architecture.\",\"start\":6.86,\"end\":7.78}]},{\"id\":1,\"seek\":0,\"start\":8.01,\"end\":17.3,\"text\":\" The processor includes four high performance cores and six efficiency cores alongside an eight column accelerator. Section 2 covers storage and memory behavior.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"The\",\"start\":8.01,\"end\":8.1},{\"word\":\"processor\",\"start\":8.1,\"end\":8.8},{\"word\":\"includes\",\"start\":8.8,\"end\":9.36},{\"word\":\"four\",\"start\":9.36,\"end\":9.51},{\"word\":\"high\",\"start\":9.51,\"end\":9.69},{\"word\":\"performance\",\"start\":9.69,\"end\":10.26},{\"word\":\"cores\",\"start\":10.26,\"end\":10.59},{\"word\":\"and\",\"start\":10.59,\"end\":10.72},{\"word\":\"six\",\"start\":10.72,\"end\":11.1},{\"word\":\"efficiency\",\"start\":11.1,\"end\":11.77},{\"word\":\"cores\",\"start\":11.77,\"end\":12.13},{\"word\":\"alongside\",\"start\":12.13,\"end\":12.76},{\"word\":\"an\",\"start\":12.76,\"end\":12.85},{\"word\":\"eight\",\"start\":12.85,\"end\":13.13},{\"word\":\"column\",\"start\":13.13,\"end\":13.61},{\"word\":\"accelerator.\",\"start\":13.61,\"end\":14.39},{\"word\":\"Section\",\"start\":14.51,\"end\":15.04},{\"word\":\"2\",\"start\":15.04,\"end\":15.24},{\"word\":\"covers\",\"start\":15.24,\"end\":15.62},{\"word\":\"storage\",\"start\":15.63,\"end\":16.14},{\"word\":\"and\",\"start\":16.14,\"end\":16.32},{\"word\":\"memory\",\"start\":16.32,\"end\":16.7},{\"word\":\"behavior.\",\"start\":16.7,\"end\":17.3}]},{\"id\":2,\"seek\":0,\"start\":17.51,\"end\":26.66,\"text\":\" Reading large model weights from disk requires careful buffering and page table management to reduce startup latency. Section 3 covers audio pipelines.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Reading\",\"start\":17.51,\"end\":17.83},{\"word\":\"large\",\"start\":17.83,\"end\":18.23},{\"word\":\"model\",\"start\":18.23,\"end\":18.61},{\"word\":\"weights\",\"start\":18.61,\"end\":18.99},{\"word\":\"from\",\"start\":18.99,\"end\":19.22},{\"word\":\"disk\",\"start\":19.22,\"end\":19.52},{\"word\":\"requires\",\"start\":19.52,\"end\":20.09},{\"word\":\"careful\",\"start\":20.09,\"end\":20.56},{\"word\":\"buffering\",\"start\":20.56,\"end\":21.02},{\"word\":\"and\",\"start\":21.02,\"end\":21.19},{\"word\":\"page\",\"start\":21.2,\"end\":21.42},{\"word\":\"table\",\"start\":21.43,\"end\":21.83},{\"word\":\"management\",\"start\":21.83,\"end\":22.37},{\"word\":\"to\",\"start\":22.37,\"end\":22.52},{\"word\":\"reduce\",\"start\":22.52,\"end\":22.88},{\"word\":\"startup\",\"start\":22.88,\"end\":23.37},{\"word\":\"latency.\",\"start\":23.37,\"end\":24.1},{\"word\":\"Section\",\"start\":24.2,\"end\":24.76},{\"word\":\"3\",\"start\":24.76,\"end\":25.02},{\"word\":\"covers\",\"start\":25.02,\"end\":25.42},{\"word\":\"audio\",\"start\":25.42,\"end\":25.82},{\"word\":\"pipelines.\",\"start\":25.82,\"end\":26.66}]},{\"id\":3,\"seek\":0,\"start\":26.77,\"end\":34.24,\"text\":\" Converting compressed recordings to 16 kHz mono PELS code modulation ensures consistent input frames for the encoder.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Converting\",\"start\":26.77,\"end\":27.32},{\"word\":\"compressed\",\"start\":27.32,\"end\":27.83},{\"word\":\"recordings\",\"start\":27.83,\"end\":28.35},{\"word\":\"to\",\"start\":28.35,\"end\":28.48},{\"word\":\"16\",\"start\":28.48,\"end\":29.06},{\"word\":\"kHz\",\"start\":29.06,\"end\":29.7},{\"word\":\"mono\",\"start\":29.71,\"end\":30.11},{\"word\":\"PELS\",\"start\":30.11,\"end\":30.39},{\"word\":\"code\",\"start\":30.39,\"end\":30.62},{\"word\":\"modulation\",\"start\":30.62,\"end\":31.4},{\"word\":\"ensures\",\"start\":31.4,\"end\":31.86},{\"word\":\"consistent\",\"start\":31.86,\"end\":32.37},{\"word\":\"input\",\"start\":32.37,\"end\":32.79},{\"word\":\"frames\",\"start\":32.79,\"end\":33.29},{\"word\":\"for\",\"start\":33.29,\"end\":33.48},{\"word\":\"the\",\"start\":33.48,\"end\":33.61},{\"word\":\"encoder.\",\"start\":33.61,\"end\":34.24}]},{\"id\":4,\"seek\":0,\"start\":34.38,\"end\":44.69,\"text\":\" Section 4 covers multi chunk decoding. Longer recordings are divided into overlapping windows so that attention memory stays bounded while maintaining word boundary accuracy.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Section\",\"start\":34.38,\"end\":34.9},{\"word\":\"4\",\"start\":34.91,\"end\":35.22},{\"word\":\"covers\",\"start\":35.22,\"end\":35.66},{\"word\":\"multi\",\"start\":35.67,\"end\":36.05},{\"word\":\"chunk\",\"start\":36.05,\"end\":36.4},{\"word\":\"decoding.\",\"start\":36.4,\"end\":37.02},{\"word\":\"Longer\",\"start\":37.1,\"end\":37.49},{\"word\":\"recordings\",\"start\":37.5,\"end\":38.2},{\"word\":\"are\",\"start\":38.2,\"end\":38.37},{\"word\":\"divided\",\"start\":38.37,\"end\":38.75},{\"word\":\"into\",\"start\":38.75,\"end\":39.07},{\"word\":\"overlapping\",\"start\":39.07,\"end\":39.78},{\"word\":\"windows\",\"start\":39.79,\"end\":40.21},{\"word\":\"so\",\"start\":40.21,\"end\":40.38},{\"word\":\"that\",\"start\":40.38,\"end\":40.6},{\"word\":\"attention\",\"start\":40.6,\"end\":41.15},{\"word\":\"memory\",\"start\":41.15,\"end\":41.51},{\"word\":\"stays\",\"start\":41.51,\"end\":41.88},{\"word\":\"bounded\",\"start\":41.88,\"end\":42.36},{\"word\":\"while\",\"start\":42.36,\"end\":42.54},{\"word\":\"maintaining\",\"start\":42.54,\"end\":43.16},{\"word\":\"word\",\"start\":43.16,\"end\":43.49},{\"word\":\"boundary\",\"start\":43.49,\"end\":44.01},{\"word\":\"accuracy.\",\"start\":44.01,\"end\":44.69}]},{\"id\":5,\"seek\":0,\"start\":44.8,\"end\":47.99,\"text\":\" Section 5 covers verification and repeatability.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Section\",\"start\":44.8,\"end\":45.34},{\"word\":\"5\",\"start\":45.34,\"end\":45.69},{\"word\":\"covers\",\"start\":45.69,\"end\":46.1},{\"word\":\"verification\",\"start\":46.1,\"end\":46.85},{\"word\":\"and\",\"start\":46.85,\"end\":47.01},{\"word\":\"repeatability.\",\"start\":47.01,\"end\":47.99}]},{\"id\":6,\"seek\":0,\"start\":48.17,\"end\":57.69,\"text\":\" Every optimization must preserve output correctness, fallback behavior, and clean process teardown after completion. Section 6 concludes the recording.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Every\",\"start\":48.17,\"end\":48.53},{\"word\":\"optimization\",\"start\":48.54,\"end\":49.37},{\"word\":\"must\",\"start\":49.37,\"end\":49.64},{\"word\":\"preserve\",\"start\":49.64,\"end\":50.13},{\"word\":\"output\",\"start\":50.13,\"end\":50.54},{\"word\":\"correctness,\",\"start\":50.54,\"end\":51.25},{\"word\":\"fallback\",\"start\":51.32,\"end\":51.94},{\"word\":\"behavior,\",\"start\":51.94,\"end\":52.58},{\"word\":\"and\",\"start\":52.77,\"end\":52.95},{\"word\":\"clean\",\"start\":52.95,\"end\":53.27},{\"word\":\"process\",\"start\":53.3,\"end\":53.85},{\"word\":\"teardown\",\"start\":53.85,\"end\":54.38},{\"word\":\"after\",\"start\":54.38,\"end\":54.63},{\"word\":\"completion.\",\"start\":54.63,\"end\":55.35},{\"word\":\"Section\",\"start\":55.42,\"end\":55.95},{\"word\":\"6\",\"start\":55.95,\"end\":56.32},{\"word\":\"concludes\",\"start\":56.32,\"end\":56.86},{\"word\":\"the\",\"start\":56.86,\"end\":56.97},{\"word\":\"recording.\",\"start\":56.98,\"end\":57.69}]},{\"id\":7,\"seek\":0,\"start\":57.77,\"end\":65.23,\"text\":\" Remember to verify hardware command submission counters and document exact reproduction steps with sample sizes and timing units.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Remember\",\"start\":57.77,\"end\":58.21},{\"word\":\"to\",\"start\":58.21,\"end\":58.34},{\"word\":\"verify\",\"start\":58.34,\"end\":58.75},{\"word\":\"hardware\",\"start\":58.76,\"end\":59.19},{\"word\":\"command\",\"start\":59.19,\"end\":59.62},{\"word\":\"submission\",\"start\":59.62,\"end\":60.18},{\"word\":\"counters\",\"start\":60.18,\"end\":60.81},{\"word\":\"and\",\"start\":60.82,\"end\":60.98},{\"word\":\"document\",\"start\":60.98,\"end\":61.55},{\"word\":\"exact\",\"start\":61.55,\"end\":61.92},{\"word\":\"reproduction\",\"start\":61.93,\"end\":62.72},{\"word\":\"steps\",\"start\":62.72,\"end\":63.09},{\"word\":\"with\",\"start\":63.09,\"end\":63.23},{\"word\":\"sample\",\"start\":63.23,\"end\":63.62},{\"word\":\"sizes\",\"start\":63.62,\"end\":64.16},{\"word\":\"and\",\"start\":64.16,\"end\":64.31},{\"word\":\"timing\",\"start\":64.31,\"end\":64.73},{\"word\":\"units.\",\"start\":64.73,\"end\":65.23}]}],\"model\":\"cohere-transcribe2:nano\",\"words\":[{\"word\":\"Welcome\",\"start\":0.21,\"end\":0.61},{\"word\":\"to\",\"start\":0.61,\"end\":0.77},{\"word\":\"the\",\"start\":0.77,\"end\":0.93},{\"word\":\"extended\",\"start\":0.93,\"end\":1.52},{\"word\":\"local\",\"start\":1.52,\"end\":1.84},{\"word\":\"speech\",\"start\":1.84,\"end\":2.22},{\"word\":\"transcription\",\"start\":2.23,\"end\":3.07},{\"word\":\"benchmark\",\"start\":3.07,\"end\":3.59},{\"word\":\"for\",\"start\":3.59,\"end\":3.75},{\"word\":\"the\",\"start\":3.75,\"end\":3.83},{\"word\":\"neural\",\"start\":3.83,\"end\":4.2},{\"word\":\"processing\",\"start\":4.2,\"end\":4.91},{\"word\":\"unit.\",\"start\":4.91,\"end\":5.32},{\"word\":\"Section\",\"start\":5.42,\"end\":5.92},{\"word\":\"1\",\"start\":5.92,\"end\":6.11},{\"word\":\"covers\",\"start\":6.11,\"end\":6.51},{\"word\":\"system\",\"start\":6.51,\"end\":6.86},{\"word\":\"architecture.\",\"start\":6.86,\"end\":7.78},{\"word\":\"The\",\"start\":8.01,\"end\":8.1},{\"word\":\"processor\",\"start\":8.1,\"end\":8.8},{\"word\":\"includes\",\"start\":8.8,\"end\":9.36},{\"word\":\"four\",\"start\":9.36,\"end\":9.51},{\"word\":\"high\",\"start\":9.51,\"end\":9.69},{\"word\":\"performance\",\"start\":9.69,\"end\":10.26},{\"word\":\"cores\",\"start\":10.26,\"end\":10.59},{\"word\":\"and\",\"start\":10.59,\"end\":10.72},{\"word\":\"six\",\"start\":10.72,\"end\":11.1},{\"word\":\"efficiency\",\"start\":11.1,\"end\":11.77},{\"word\":\"cores\",\"start\":11.77,\"end\":12.13},{\"word\":\"alongside\",\"start\":12.13,\"end\":12.76},{\"word\":\"an\",\"start\":12.76,\"end\":12.85},{\"word\":\"eight\",\"start\":12.85,\"end\":13.13},{\"word\":\"column\",\"start\":13.13,\"end\":13.61},{\"word\":\"accelerator.\",\"start\":13.61,\"end\":14.39},{\"word\":\"Section\",\"start\":14.51,\"end\":15.04},{\"word\":\"2\",\"start\":15.04,\"end\":15.24},{\"word\":\"covers\",\"start\":15.24,\"end\":15.62},{\"word\":\"storage\",\"start\":15.63,\"end\":16.14},{\"word\":\"and\",\"start\":16.14,\"end\":16.32},{\"word\":\"memory\",\"start\":16.32,\"end\":16.7},{\"word\":\"behavior.\",\"start\":16.7,\"end\":17.3},{\"word\":\"Reading\",\"start\":17.51,\"end\":17.83},{\"word\":\"large\",\"start\":17.83,\"end\":18.23},{\"word\":\"model\",\"start\":18.23,\"end\":18.61},{\"word\":\"weights\",\"start\":18.61,\"end\":18.99},{\"word\":\"from\",\"start\":18.99,\"end\":19.22},{\"word\":\"disk\",\"start\":19.22,\"end\":19.52},{\"word\":\"requires\",\"start\":19.52,\"end\":20.09},{\"word\":\"careful\",\"start\":20.09,\"end\":20.56},{\"word\":\"buffering\",\"start\":20.56,\"end\":21.02},{\"word\":\"and\",\"start\":21.02,\"end\":21.19},{\"word\":\"page\",\"start\":21.2,\"end\":21.42},{\"word\":\"table\",\"start\":21.43,\"end\":21.83},{\"word\":\"management\",\"start\":21.83,\"end\":22.37},{\"word\":\"to\",\"start\":22.37,\"end\":22.52},{\"word\":\"reduce\",\"start\":22.52,\"end\":22.88},{\"word\":\"startup\",\"start\":22.88,\"end\":23.37},{\"word\":\"latency.\",\"start\":23.37,\"end\":24.1},{\"word\":\"Section\",\"start\":24.2,\"end\":24.76},{\"word\":\"3\",\"start\":24.76,\"end\":25.02},{\"word\":\"covers\",\"start\":25.02,\"end\":25.42},{\"word\":\"audio\",\"start\":25.42,\"end\":25.82},{\"word\":\"pipelines.\",\"start\":25.82,\"end\":26.66},{\"word\":\"Converting\",\"start\":26.77,\"end\":27.32},{\"word\":\"compressed\",\"start\":27.32,\"end\":27.83},{\"word\":\"recordings\",\"start\":27.83,\"end\":28.35},{\"word\":\"to\",\"start\":28.35,\"end\":28.48},{\"word\":\"16\",\"start\":28.48,\"end\":29.06},{\"word\":\"kHz\",\"start\":29.06,\"end\":29.7},{\"word\":\"mono\",\"start\":29.71,\"end\":30.11},{\"word\":\"PELS\",\"start\":30.11,\"end\":30.39},{\"word\":\"code\",\"start\":30.39,\"end\":30.62},{\"word\":\"modulation\",\"start\":30.62,\"end\":31.4},{\"word\":\"ensures\",\"start\":31.4,\"end\":31.86},{\"word\":\"consistent\",\"start\":31.86,\"end\":32.37},{\"word\":\"input\",\"start\":32.37,\"end\":32.79},{\"word\":\"frames\",\"start\":32.79,\"end\":33.29},{\"word\":\"for\",\"start\":33.29,\"end\":33.48},{\"word\":\"the\",\"start\":33.48,\"end\":33.61},{\"word\":\"encoder.\",\"start\":33.61,\"end\":34.24},{\"word\":\"Section\",\"start\":34.38,\"end\":34.9},{\"word\":\"4\",\"start\":34.91,\"end\":35.22},{\"word\":\"covers\",\"start\":35.22,\"end\":35.66},{\"word\":\"multi\",\"start\":35.67,\"end\":36.05},{\"word\":\"chunk\",\"start\":36.05,\"end\":36.4},{\"word\":\"decoding.\",\"start\":36.4,\"end\":37.02},{\"word\":\"Longer\",\"start\":37.1,\"end\":37.49},{\"word\":\"recordings\",\"start\":37.5,\"end\":38.2},{\"word\":\"are\",\"start\":38.2,\"end\":38.37},{\"word\":\"divided\",\"start\":38.37,\"end\":38.75},{\"word\":\"into\",\"start\":38.75,\"end\":39.07},{\"word\":\"overlapping\",\"start\":39.07,\"end\":39.78},{\"word\":\"windows\",\"start\":39.79,\"end\":40.21},{\"word\":\"so\",\"start\":40.21,\"end\":40.38},{\"word\":\"that\",\"start\":40.38,\"end\":40.6},{\"word\":\"attention\",\"start\":40.6,\"end\":41.15},{\"word\":\"memory\",\"start\":41.15,\"end\":41.51},{\"word\":\"stays\",\"start\":41.51,\"end\":41.88},{\"word\":\"bounded\",\"start\":41.88,\"end\":42.36},{\"word\":\"while\",\"start\":42.36,\"end\":42.54},{\"word\":\"maintaining\",\"start\":42.54,\"end\":43.16},{\"word\":\"word\",\"start\":43.16,\"end\":43.49},{\"word\":\"boundary\",\"start\":43.49,\"end\":44.01},{\"word\":\"accuracy.\",\"start\":44.01,\"end\":44.69},{\"word\":\"Section\",\"start\":44.8,\"end\":45.34},{\"word\":\"5\",\"start\":45.34,\"end\":45.69},{\"word\":\"covers\",\"start\":45.69,\"end\":46.1},{\"word\":\"verification\",\"start\":46.1,\"end\":46.85},{\"word\":\"and\",\"start\":46.85,\"end\":47.01},{\"word\":\"repeatability.\",\"start\":47.01,\"end\":47.99},{\"word\":\"Every\",\"start\":48.17,\"end\":48.53},{\"word\":\"optimization\",\"start\":48.54,\"end\":49.37},{\"word\":\"must\",\"start\":49.37,\"end\":49.64},{\"word\":\"preserve\",\"start\":49.64,\"end\":50.13},{\"word\":\"output\",\"start\":50.13,\"end\":50.54},{\"word\":\"correctness,\",\"start\":50.54,\"end\":51.25},{\"word\":\"fallback\",\"start\":51.32,\"end\":51.94},{\"word\":\"behavior,\",\"start\":51.94,\"end\":52.58},{\"word\":\"and\",\"start\":52.77,\"end\":52.95},{\"word\":\"clean\",\"start\":52.95,\"end\":53.27},{\"word\":\"process\",\"start\":53.3,\"end\":53.85},{\"word\":\"teardown\",\"start\":53.85,\"end\":54.38},{\"word\":\"after\",\"start\":54.38,\"end\":54.63},{\"word\":\"completion.\",\"start\":54.63,\"end\":55.35},{\"word\":\"Section\",\"start\":55.42,\"end\":55.95},{\"word\":\"6\",\"start\":55.95,\"end\":56.32},{\"word\":\"concludes\",\"start\":56.32,\"end\":56.86},{\"word\":\"the\",\"start\":56.86,\"end\":56.97},{\"word\":\"recording.\",\"start\":56.98,\"end\":57.69},{\"word\":\"Remember\",\"start\":57.77,\"end\":58.21},{\"word\":\"to\",\"start\":58.21,\"end\":58.34},{\"word\":\"verify\",\"start\":58.34,\"end\":58.75},{\"word\":\"hardware\",\"start\":58.76,\"end\":59.19},{\"word\":\"command\",\"start\":59.19,\"end\":59.62},{\"word\":\"submission\",\"start\":59.62,\"end\":60.18},{\"word\":\"counters\",\"start\":60.18,\"end\":60.81},{\"word\":\"and\",\"start\":60.82,\"end\":60.98},{\"word\":\"document\",\"start\":60.98,\"end\":61.55},{\"word\":\"exact\",\"start\":61.55,\"end\":61.92},{\"word\":\"reproduction\",\"start\":61.93,\"end\":62.72},{\"word\":\"steps\",\"start\":62.72,\"end\":63.09},{\"word\":\"with\",\"start\":63.09,\"end\":63.23},{\"word\":\"sample\",\"start\":63.23,\"end\":63.62},{\"word\":\"sizes\",\"start\":63.62,\"end\":64.16},{\"word\":\"and\",\"start\":64.16,\"end\":64.31},{\"word\":\"timing\",\"start\":64.31,\"end\":64.73},{\"word\":\"units.\",\"start\":64.73,\"end\":65.23}]}",
+      "all_equal": true
+    },
+    "after_oneshot": {
+      "wall_s": {
+        "n": 3,
+        "median": 2.4068,
+        "mean": 2.4072,
+        "min": 2.4053,
+        "max": 2.4093,
+        "samples": [
+          2.4053,
+          2.4068,
+          2.4093
+        ]
+      },
+      "output": "{\"task\":\"transcribe\",\"language\":\"english\",\"duration\":65.344,\"text\":\"Welcome to the extended local speech transcription benchmark for the neural processing unit. Section 1 covers system architecture. The processor includes four high performance cores and six efficiency cores alongside an eight column accelerator. Section 2 covers storage and memory behavior. Reading large model weights from disk requires careful buffering and page table management to reduce startup latency. Section 3 covers audio pipelines. Converting compressed recordings to 16 kHz mono PELS code modulation ensures consistent input frames for the encoder. Section 4 covers multi chunk decoding. Longer recordings are divided into overlapping windows so that attention memory stays bounded while maintaining word boundary accuracy. Section 5 covers verification and repeatability. Every optimization must preserve output correctness, fallback behavior, and clean process teardown after completion. Section 6 concludes the recording. Remember to verify hardware command submission counters and document exact reproduction steps with sample sizes and timing units.\",\"segments\":[{\"id\":0,\"seek\":0,\"start\":0.21,\"end\":7.78,\"text\":\"Welcome to the extended local speech transcription benchmark for the neural processing unit. Section 1 covers system architecture.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Welcome\",\"start\":0.21,\"end\":0.61},{\"word\":\"to\",\"start\":0.61,\"end\":0.77},{\"word\":\"the\",\"start\":0.77,\"end\":0.93},{\"word\":\"extended\",\"start\":0.93,\"end\":1.52},{\"word\":\"local\",\"start\":1.52,\"end\":1.84},{\"word\":\"speech\",\"start\":1.84,\"end\":2.22},{\"word\":\"transcription\",\"start\":2.23,\"end\":3.07},{\"word\":\"benchmark\",\"start\":3.07,\"end\":3.59},{\"word\":\"for\",\"start\":3.59,\"end\":3.75},{\"word\":\"the\",\"start\":3.75,\"end\":3.83},{\"word\":\"neural\",\"start\":3.83,\"end\":4.2},{\"word\":\"processing\",\"start\":4.2,\"end\":4.91},{\"word\":\"unit.\",\"start\":4.91,\"end\":5.32},{\"word\":\"Section\",\"start\":5.42,\"end\":5.92},{\"word\":\"1\",\"start\":5.92,\"end\":6.11},{\"word\":\"covers\",\"start\":6.11,\"end\":6.51},{\"word\":\"system\",\"start\":6.51,\"end\":6.86},{\"word\":\"architecture.\",\"start\":6.86,\"end\":7.78}]},{\"id\":1,\"seek\":0,\"start\":8.01,\"end\":17.3,\"text\":\" The processor includes four high performance cores and six efficiency cores alongside an eight column accelerator. Section 2 covers storage and memory behavior.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"The\",\"start\":8.01,\"end\":8.1},{\"word\":\"processor\",\"start\":8.1,\"end\":8.8},{\"word\":\"includes\",\"start\":8.8,\"end\":9.36},{\"word\":\"four\",\"start\":9.36,\"end\":9.51},{\"word\":\"high\",\"start\":9.51,\"end\":9.69},{\"word\":\"performance\",\"start\":9.69,\"end\":10.26},{\"word\":\"cores\",\"start\":10.26,\"end\":10.59},{\"word\":\"and\",\"start\":10.59,\"end\":10.72},{\"word\":\"six\",\"start\":10.72,\"end\":11.1},{\"word\":\"efficiency\",\"start\":11.1,\"end\":11.77},{\"word\":\"cores\",\"start\":11.77,\"end\":12.13},{\"word\":\"alongside\",\"start\":12.13,\"end\":12.76},{\"word\":\"an\",\"start\":12.76,\"end\":12.85},{\"word\":\"eight\",\"start\":12.85,\"end\":13.13},{\"word\":\"column\",\"start\":13.13,\"end\":13.61},{\"word\":\"accelerator.\",\"start\":13.61,\"end\":14.39},{\"word\":\"Section\",\"start\":14.51,\"end\":15.04},{\"word\":\"2\",\"start\":15.04,\"end\":15.24},{\"word\":\"covers\",\"start\":15.24,\"end\":15.62},{\"word\":\"storage\",\"start\":15.63,\"end\":16.14},{\"word\":\"and\",\"start\":16.14,\"end\":16.32},{\"word\":\"memory\",\"start\":16.32,\"end\":16.7},{\"word\":\"behavior.\",\"start\":16.7,\"end\":17.3}]},{\"id\":2,\"seek\":0,\"start\":17.51,\"end\":26.66,\"text\":\" Reading large model weights from disk requires careful buffering and page table management to reduce startup latency. Section 3 covers audio pipelines.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Reading\",\"start\":17.51,\"end\":17.83},{\"word\":\"large\",\"start\":17.83,\"end\":18.23},{\"word\":\"model\",\"start\":18.23,\"end\":18.61},{\"word\":\"weights\",\"start\":18.61,\"end\":18.99},{\"word\":\"from\",\"start\":18.99,\"end\":19.22},{\"word\":\"disk\",\"start\":19.22,\"end\":19.52},{\"word\":\"requires\",\"start\":19.52,\"end\":20.09},{\"word\":\"careful\",\"start\":20.09,\"end\":20.56},{\"word\":\"buffering\",\"start\":20.56,\"end\":21.02},{\"word\":\"and\",\"start\":21.02,\"end\":21.19},{\"word\":\"page\",\"start\":21.2,\"end\":21.42},{\"word\":\"table\",\"start\":21.43,\"end\":21.83},{\"word\":\"management\",\"start\":21.83,\"end\":22.37},{\"word\":\"to\",\"start\":22.37,\"end\":22.52},{\"word\":\"reduce\",\"start\":22.52,\"end\":22.88},{\"word\":\"startup\",\"start\":22.88,\"end\":23.37},{\"word\":\"latency.\",\"start\":23.37,\"end\":24.1},{\"word\":\"Section\",\"start\":24.2,\"end\":24.76},{\"word\":\"3\",\"start\":24.76,\"end\":25.02},{\"word\":\"covers\",\"start\":25.02,\"end\":25.42},{\"word\":\"audio\",\"start\":25.42,\"end\":25.82},{\"word\":\"pipelines.\",\"start\":25.82,\"end\":26.66}]},{\"id\":3,\"seek\":0,\"start\":26.77,\"end\":34.24,\"text\":\" Converting compressed recordings to 16 kHz mono PELS code modulation ensures consistent input frames for the encoder.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Converting\",\"start\":26.77,\"end\":27.32},{\"word\":\"compressed\",\"start\":27.32,\"end\":27.83},{\"word\":\"recordings\",\"start\":27.83,\"end\":28.35},{\"word\":\"to\",\"start\":28.35,\"end\":28.48},{\"word\":\"16\",\"start\":28.48,\"end\":29.06},{\"word\":\"kHz\",\"start\":29.06,\"end\":29.7},{\"word\":\"mono\",\"start\":29.71,\"end\":30.11},{\"word\":\"PELS\",\"start\":30.11,\"end\":30.39},{\"word\":\"code\",\"start\":30.39,\"end\":30.62},{\"word\":\"modulation\",\"start\":30.62,\"end\":31.4},{\"word\":\"ensures\",\"start\":31.4,\"end\":31.86},{\"word\":\"consistent\",\"start\":31.86,\"end\":32.37},{\"word\":\"input\",\"start\":32.37,\"end\":32.79},{\"word\":\"frames\",\"start\":32.79,\"end\":33.29},{\"word\":\"for\",\"start\":33.29,\"end\":33.48},{\"word\":\"the\",\"start\":33.48,\"end\":33.61},{\"word\":\"encoder.\",\"start\":33.61,\"end\":34.24}]},{\"id\":4,\"seek\":0,\"start\":34.38,\"end\":44.69,\"text\":\" Section 4 covers multi chunk decoding. Longer recordings are divided into overlapping windows so that attention memory stays bounded while maintaining word boundary accuracy.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Section\",\"start\":34.38,\"end\":34.9},{\"word\":\"4\",\"start\":34.91,\"end\":35.22},{\"word\":\"covers\",\"start\":35.22,\"end\":35.66},{\"word\":\"multi\",\"start\":35.67,\"end\":36.05},{\"word\":\"chunk\",\"start\":36.05,\"end\":36.4},{\"word\":\"decoding.\",\"start\":36.4,\"end\":37.02},{\"word\":\"Longer\",\"start\":37.1,\"end\":37.49},{\"word\":\"recordings\",\"start\":37.5,\"end\":38.2},{\"word\":\"are\",\"start\":38.2,\"end\":38.37},{\"word\":\"divided\",\"start\":38.37,\"end\":38.75},{\"word\":\"into\",\"start\":38.75,\"end\":39.07},{\"word\":\"overlapping\",\"start\":39.07,\"end\":39.78},{\"word\":\"windows\",\"start\":39.79,\"end\":40.21},{\"word\":\"so\",\"start\":40.21,\"end\":40.38},{\"word\":\"that\",\"start\":40.38,\"end\":40.6},{\"word\":\"attention\",\"start\":40.6,\"end\":41.15},{\"word\":\"memory\",\"start\":41.15,\"end\":41.51},{\"word\":\"stays\",\"start\":41.51,\"end\":41.88},{\"word\":\"bounded\",\"start\":41.88,\"end\":42.36},{\"word\":\"while\",\"start\":42.36,\"end\":42.54},{\"word\":\"maintaining\",\"start\":42.54,\"end\":43.16},{\"word\":\"word\",\"start\":43.16,\"end\":43.49},{\"word\":\"boundary\",\"start\":43.49,\"end\":44.01},{\"word\":\"accuracy.\",\"start\":44.01,\"end\":44.69}]},{\"id\":5,\"seek\":0,\"start\":44.8,\"end\":47.99,\"text\":\" Section 5 covers verification and repeatability.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Section\",\"start\":44.8,\"end\":45.34},{\"word\":\"5\",\"start\":45.34,\"end\":45.69},{\"word\":\"covers\",\"start\":45.69,\"end\":46.1},{\"word\":\"verification\",\"start\":46.1,\"end\":46.85},{\"word\":\"and\",\"start\":46.85,\"end\":47.01},{\"word\":\"repeatability.\",\"start\":47.01,\"end\":47.99}]},{\"id\":6,\"seek\":0,\"start\":48.17,\"end\":57.69,\"text\":\" Every optimization must preserve output correctness, fallback behavior, and clean process teardown after completion. Section 6 concludes the recording.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Every\",\"start\":48.17,\"end\":48.53},{\"word\":\"optimization\",\"start\":48.54,\"end\":49.37},{\"word\":\"must\",\"start\":49.37,\"end\":49.64},{\"word\":\"preserve\",\"start\":49.64,\"end\":50.13},{\"word\":\"output\",\"start\":50.13,\"end\":50.54},{\"word\":\"correctness,\",\"start\":50.54,\"end\":51.25},{\"word\":\"fallback\",\"start\":51.32,\"end\":51.94},{\"word\":\"behavior,\",\"start\":51.94,\"end\":52.58},{\"word\":\"and\",\"start\":52.77,\"end\":52.95},{\"word\":\"clean\",\"start\":52.95,\"end\":53.27},{\"word\":\"process\",\"start\":53.3,\"end\":53.85},{\"word\":\"teardown\",\"start\":53.85,\"end\":54.38},{\"word\":\"after\",\"start\":54.38,\"end\":54.63},{\"word\":\"completion.\",\"start\":54.63,\"end\":55.35},{\"word\":\"Section\",\"start\":55.42,\"end\":55.95},{\"word\":\"6\",\"start\":55.95,\"end\":56.32},{\"word\":\"concludes\",\"start\":56.32,\"end\":56.86},{\"word\":\"the\",\"start\":56.86,\"end\":56.97},{\"word\":\"recording.\",\"start\":56.98,\"end\":57.69}]},{\"id\":7,\"seek\":0,\"start\":57.77,\"end\":65.23,\"text\":\" Remember to verify hardware command submission counters and document exact reproduction steps with sample sizes and timing units.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Remember\",\"start\":57.77,\"end\":58.21},{\"word\":\"to\",\"start\":58.21,\"end\":58.34},{\"word\":\"verify\",\"start\":58.34,\"end\":58.75},{\"word\":\"hardware\",\"start\":58.76,\"end\":59.19},{\"word\":\"command\",\"start\":59.19,\"end\":59.62},{\"word\":\"submission\",\"start\":59.62,\"end\":60.18},{\"word\":\"counters\",\"start\":60.18,\"end\":60.81},{\"word\":\"and\",\"start\":60.82,\"end\":60.98},{\"word\":\"document\",\"start\":60.98,\"end\":61.55},{\"word\":\"exact\",\"start\":61.55,\"end\":61.92},{\"word\":\"reproduction\",\"start\":61.93,\"end\":62.72},{\"word\":\"steps\",\"start\":62.72,\"end\":63.09},{\"word\":\"with\",\"start\":63.09,\"end\":63.23},{\"word\":\"sample\",\"start\":63.23,\"end\":63.62},{\"word\":\"sizes\",\"start\":63.62,\"end\":64.16},{\"word\":\"and\",\"start\":64.16,\"end\":64.31},{\"word\":\"timing\",\"start\":64.31,\"end\":64.73},{\"word\":\"units.\",\"start\":64.73,\"end\":65.23}]}],\"model\":\"cohere-transcribe2:nano\",\"words\":[{\"word\":\"Welcome\",\"start\":0.21,\"end\":0.61},{\"word\":\"to\",\"start\":0.61,\"end\":0.77},{\"word\":\"the\",\"start\":0.77,\"end\":0.93},{\"word\":\"extended\",\"start\":0.93,\"end\":1.52},{\"word\":\"local\",\"start\":1.52,\"end\":1.84},{\"word\":\"speech\",\"start\":1.84,\"end\":2.22},{\"word\":\"transcription\",\"start\":2.23,\"end\":3.07},{\"word\":\"benchmark\",\"start\":3.07,\"end\":3.59},{\"word\":\"for\",\"start\":3.59,\"end\":3.75},{\"word\":\"the\",\"start\":3.75,\"end\":3.83},{\"word\":\"neural\",\"start\":3.83,\"end\":4.2},{\"word\":\"processing\",\"start\":4.2,\"end\":4.91},{\"word\":\"unit.\",\"start\":4.91,\"end\":5.32},{\"word\":\"Section\",\"start\":5.42,\"end\":5.92},{\"word\":\"1\",\"start\":5.92,\"end\":6.11},{\"word\":\"covers\",\"start\":6.11,\"end\":6.51},{\"word\":\"system\",\"start\":6.51,\"end\":6.86},{\"word\":\"architecture.\",\"start\":6.86,\"end\":7.78},{\"word\":\"The\",\"start\":8.01,\"end\":8.1},{\"word\":\"processor\",\"start\":8.1,\"end\":8.8},{\"word\":\"includes\",\"start\":8.8,\"end\":9.36},{\"word\":\"four\",\"start\":9.36,\"end\":9.51},{\"word\":\"high\",\"start\":9.51,\"end\":9.69},{\"word\":\"performance\",\"start\":9.69,\"end\":10.26},{\"word\":\"cores\",\"start\":10.26,\"end\":10.59},{\"word\":\"and\",\"start\":10.59,\"end\":10.72},{\"word\":\"six\",\"start\":10.72,\"end\":11.1},{\"word\":\"efficiency\",\"start\":11.1,\"end\":11.77},{\"word\":\"cores\",\"start\":11.77,\"end\":12.13},{\"word\":\"alongside\",\"start\":12.13,\"end\":12.76},{\"word\":\"an\",\"start\":12.76,\"end\":12.85},{\"word\":\"eight\",\"start\":12.85,\"end\":13.13},{\"word\":\"column\",\"start\":13.13,\"end\":13.61},{\"word\":\"accelerator.\",\"start\":13.61,\"end\":14.39},{\"word\":\"Section\",\"start\":14.51,\"end\":15.04},{\"word\":\"2\",\"start\":15.04,\"end\":15.24},{\"word\":\"covers\",\"start\":15.24,\"end\":15.62},{\"word\":\"storage\",\"start\":15.63,\"end\":16.14},{\"word\":\"and\",\"start\":16.14,\"end\":16.32},{\"word\":\"memory\",\"start\":16.32,\"end\":16.7},{\"word\":\"behavior.\",\"start\":16.7,\"end\":17.3},{\"word\":\"Reading\",\"start\":17.51,\"end\":17.83},{\"word\":\"large\",\"start\":17.83,\"end\":18.23},{\"word\":\"model\",\"start\":18.23,\"end\":18.61},{\"word\":\"weights\",\"start\":18.61,\"end\":18.99},{\"word\":\"from\",\"start\":18.99,\"end\":19.22},{\"word\":\"disk\",\"start\":19.22,\"end\":19.52},{\"word\":\"requires\",\"start\":19.52,\"end\":20.09},{\"word\":\"careful\",\"start\":20.09,\"end\":20.56},{\"word\":\"buffering\",\"start\":20.56,\"end\":21.02},{\"word\":\"and\",\"start\":21.02,\"end\":21.19},{\"word\":\"page\",\"start\":21.2,\"end\":21.42},{\"word\":\"table\",\"start\":21.43,\"end\":21.83},{\"word\":\"management\",\"start\":21.83,\"end\":22.37},{\"word\":\"to\",\"start\":22.37,\"end\":22.52},{\"word\":\"reduce\",\"start\":22.52,\"end\":22.88},{\"word\":\"startup\",\"start\":22.88,\"end\":23.37},{\"word\":\"latency.\",\"start\":23.37,\"end\":24.1},{\"word\":\"Section\",\"start\":24.2,\"end\":24.76},{\"word\":\"3\",\"start\":24.76,\"end\":25.02},{\"word\":\"covers\",\"start\":25.02,\"end\":25.42},{\"word\":\"audio\",\"start\":25.42,\"end\":25.82},{\"word\":\"pipelines.\",\"start\":25.82,\"end\":26.66},{\"word\":\"Converting\",\"start\":26.77,\"end\":27.32},{\"word\":\"compressed\",\"start\":27.32,\"end\":27.83},{\"word\":\"recordings\",\"start\":27.83,\"end\":28.35},{\"word\":\"to\",\"start\":28.35,\"end\":28.48},{\"word\":\"16\",\"start\":28.48,\"end\":29.06},{\"word\":\"kHz\",\"start\":29.06,\"end\":29.7},{\"word\":\"mono\",\"start\":29.71,\"end\":30.11},{\"word\":\"PELS\",\"start\":30.11,\"end\":30.39},{\"word\":\"code\",\"start\":30.39,\"end\":30.62},{\"word\":\"modulation\",\"start\":30.62,\"end\":31.4},{\"word\":\"ensures\",\"start\":31.4,\"end\":31.86},{\"word\":\"consistent\",\"start\":31.86,\"end\":32.37},{\"word\":\"input\",\"start\":32.37,\"end\":32.79},{\"word\":\"frames\",\"start\":32.79,\"end\":33.29},{\"word\":\"for\",\"start\":33.29,\"end\":33.48},{\"word\":\"the\",\"start\":33.48,\"end\":33.61},{\"word\":\"encoder.\",\"start\":33.61,\"end\":34.24},{\"word\":\"Section\",\"start\":34.38,\"end\":34.9},{\"word\":\"4\",\"start\":34.91,\"end\":35.22},{\"word\":\"covers\",\"start\":35.22,\"end\":35.66},{\"word\":\"multi\",\"start\":35.67,\"end\":36.05},{\"word\":\"chunk\",\"start\":36.05,\"end\":36.4},{\"word\":\"decoding.\",\"start\":36.4,\"end\":37.02},{\"word\":\"Longer\",\"start\":37.1,\"end\":37.49},{\"word\":\"recordings\",\"start\":37.5,\"end\":38.2},{\"word\":\"are\",\"start\":38.2,\"end\":38.37},{\"word\":\"divided\",\"start\":38.37,\"end\":38.75},{\"word\":\"into\",\"start\":38.75,\"end\":39.07},{\"word\":\"overlapping\",\"start\":39.07,\"end\":39.78},{\"word\":\"windows\",\"start\":39.79,\"end\":40.21},{\"word\":\"so\",\"start\":40.21,\"end\":40.38},{\"word\":\"that\",\"start\":40.38,\"end\":40.6},{\"word\":\"attention\",\"start\":40.6,\"end\":41.15},{\"word\":\"memory\",\"start\":41.15,\"end\":41.51},{\"word\":\"stays\",\"start\":41.51,\"end\":41.88},{\"word\":\"bounded\",\"start\":41.88,\"end\":42.36},{\"word\":\"while\",\"start\":42.36,\"end\":42.54},{\"word\":\"maintaining\",\"start\":42.54,\"end\":43.16},{\"word\":\"word\",\"start\":43.16,\"end\":43.49},{\"word\":\"boundary\",\"start\":43.49,\"end\":44.01},{\"word\":\"accuracy.\",\"start\":44.01,\"end\":44.69},{\"word\":\"Section\",\"start\":44.8,\"end\":45.34},{\"word\":\"5\",\"start\":45.34,\"end\":45.69},{\"word\":\"covers\",\"start\":45.69,\"end\":46.1},{\"word\":\"verification\",\"start\":46.1,\"end\":46.85},{\"word\":\"and\",\"start\":46.85,\"end\":47.01},{\"word\":\"repeatability.\",\"start\":47.01,\"end\":47.99},{\"word\":\"Every\",\"start\":48.17,\"end\":48.53},{\"word\":\"optimization\",\"start\":48.54,\"end\":49.37},{\"word\":\"must\",\"start\":49.37,\"end\":49.64},{\"word\":\"preserve\",\"start\":49.64,\"end\":50.13},{\"word\":\"output\",\"start\":50.13,\"end\":50.54},{\"word\":\"correctness,\",\"start\":50.54,\"end\":51.25},{\"word\":\"fallback\",\"start\":51.32,\"end\":51.94},{\"word\":\"behavior,\",\"start\":51.94,\"end\":52.58},{\"word\":\"and\",\"start\":52.77,\"end\":52.95},{\"word\":\"clean\",\"start\":52.95,\"end\":53.27},{\"word\":\"process\",\"start\":53.3,\"end\":53.85},{\"word\":\"teardown\",\"start\":53.85,\"end\":54.38},{\"word\":\"after\",\"start\":54.38,\"end\":54.63},{\"word\":\"completion.\",\"start\":54.63,\"end\":55.35},{\"word\":\"Section\",\"start\":55.42,\"end\":55.95},{\"word\":\"6\",\"start\":55.95,\"end\":56.32},{\"word\":\"concludes\",\"start\":56.32,\"end\":56.86},{\"word\":\"the\",\"start\":56.86,\"end\":56.97},{\"word\":\"recording.\",\"start\":56.98,\"end\":57.69},{\"word\":\"Remember\",\"start\":57.77,\"end\":58.21},{\"word\":\"to\",\"start\":58.21,\"end\":58.34},{\"word\":\"verify\",\"start\":58.34,\"end\":58.75},{\"word\":\"hardware\",\"start\":58.76,\"end\":59.19},{\"word\":\"command\",\"start\":59.19,\"end\":59.62},{\"word\":\"submission\",\"start\":59.62,\"end\":60.18},{\"word\":\"counters\",\"start\":60.18,\"end\":60.81},{\"word\":\"and\",\"start\":60.82,\"end\":60.98},{\"word\":\"document\",\"start\":60.98,\"end\":61.55},{\"word\":\"exact\",\"start\":61.55,\"end\":61.92},{\"word\":\"reproduction\",\"start\":61.93,\"end\":62.72},{\"word\":\"steps\",\"start\":62.72,\"end\":63.09},{\"word\":\"with\",\"start\":63.09,\"end\":63.23},{\"word\":\"sample\",\"start\":63.23,\"end\":63.62},{\"word\":\"sizes\",\"start\":63.62,\"end\":64.16},{\"word\":\"and\",\"start\":64.16,\"end\":64.31},{\"word\":\"timing\",\"start\":64.31,\"end\":64.73},{\"word\":\"units.\",\"start\":64.73,\"end\":65.23}]}",
+      "all_equal": true
+    },
+    "after_warm": {
+      "wall_s": {
+        "n": 3,
+        "median": 1.2465,
+        "mean": 1.2383,
+        "min": 1.2211,
+        "max": 1.2474,
+        "samples": [
+          1.2211,
+          1.2474,
+          1.2465
+        ]
+      },
+      "output": "{\"task\":\"transcribe\",\"language\":\"english\",\"duration\":65.344,\"text\":\"Welcome to the extended local speech transcription benchmark for the neural processing unit. Section 1 covers system architecture. The processor includes four high performance cores and six efficiency cores alongside an eight column accelerator. Section 2 covers storage and memory behavior. Reading large model weights from disk requires careful buffering and page table management to reduce startup latency. Section 3 covers audio pipelines. Converting compressed recordings to 16 kHz mono PELS code modulation ensures consistent input frames for the encoder. Section 4 covers multi chunk decoding. Longer recordings are divided into overlapping windows so that attention memory stays bounded while maintaining word boundary accuracy. Section 5 covers verification and repeatability. Every optimization must preserve output correctness, fallback behavior, and clean process teardown after completion. Section 6 concludes the recording. Remember to verify hardware command submission counters and document exact reproduction steps with sample sizes and timing units.\",\"segments\":[{\"id\":0,\"seek\":0,\"start\":0.21,\"end\":7.78,\"text\":\"Welcome to the extended local speech transcription benchmark for the neural processing unit. Section 1 covers system architecture.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Welcome\",\"start\":0.21,\"end\":0.61},{\"word\":\"to\",\"start\":0.61,\"end\":0.77},{\"word\":\"the\",\"start\":0.77,\"end\":0.93},{\"word\":\"extended\",\"start\":0.93,\"end\":1.52},{\"word\":\"local\",\"start\":1.52,\"end\":1.84},{\"word\":\"speech\",\"start\":1.84,\"end\":2.22},{\"word\":\"transcription\",\"start\":2.23,\"end\":3.07},{\"word\":\"benchmark\",\"start\":3.07,\"end\":3.59},{\"word\":\"for\",\"start\":3.59,\"end\":3.75},{\"word\":\"the\",\"start\":3.75,\"end\":3.83},{\"word\":\"neural\",\"start\":3.83,\"end\":4.2},{\"word\":\"processing\",\"start\":4.2,\"end\":4.91},{\"word\":\"unit.\",\"start\":4.91,\"end\":5.32},{\"word\":\"Section\",\"start\":5.42,\"end\":5.92},{\"word\":\"1\",\"start\":5.92,\"end\":6.11},{\"word\":\"covers\",\"start\":6.11,\"end\":6.51},{\"word\":\"system\",\"start\":6.51,\"end\":6.86},{\"word\":\"architecture.\",\"start\":6.86,\"end\":7.78}]},{\"id\":1,\"seek\":0,\"start\":8.01,\"end\":17.3,\"text\":\" The processor includes four high performance cores and six efficiency cores alongside an eight column accelerator. Section 2 covers storage and memory behavior.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"The\",\"start\":8.01,\"end\":8.1},{\"word\":\"processor\",\"start\":8.1,\"end\":8.8},{\"word\":\"includes\",\"start\":8.8,\"end\":9.36},{\"word\":\"four\",\"start\":9.36,\"end\":9.51},{\"word\":\"high\",\"start\":9.51,\"end\":9.69},{\"word\":\"performance\",\"start\":9.69,\"end\":10.26},{\"word\":\"cores\",\"start\":10.26,\"end\":10.59},{\"word\":\"and\",\"start\":10.59,\"end\":10.72},{\"word\":\"six\",\"start\":10.72,\"end\":11.1},{\"word\":\"efficiency\",\"start\":11.1,\"end\":11.77},{\"word\":\"cores\",\"start\":11.77,\"end\":12.13},{\"word\":\"alongside\",\"start\":12.13,\"end\":12.76},{\"word\":\"an\",\"start\":12.76,\"end\":12.85},{\"word\":\"eight\",\"start\":12.85,\"end\":13.13},{\"word\":\"column\",\"start\":13.13,\"end\":13.61},{\"word\":\"accelerator.\",\"start\":13.61,\"end\":14.39},{\"word\":\"Section\",\"start\":14.51,\"end\":15.04},{\"word\":\"2\",\"start\":15.04,\"end\":15.24},{\"word\":\"covers\",\"start\":15.24,\"end\":15.62},{\"word\":\"storage\",\"start\":15.63,\"end\":16.14},{\"word\":\"and\",\"start\":16.14,\"end\":16.32},{\"word\":\"memory\",\"start\":16.32,\"end\":16.7},{\"word\":\"behavior.\",\"start\":16.7,\"end\":17.3}]},{\"id\":2,\"seek\":0,\"start\":17.51,\"end\":26.66,\"text\":\" Reading large model weights from disk requires careful buffering and page table management to reduce startup latency. Section 3 covers audio pipelines.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Reading\",\"start\":17.51,\"end\":17.83},{\"word\":\"large\",\"start\":17.83,\"end\":18.23},{\"word\":\"model\",\"start\":18.23,\"end\":18.61},{\"word\":\"weights\",\"start\":18.61,\"end\":18.99},{\"word\":\"from\",\"start\":18.99,\"end\":19.22},{\"word\":\"disk\",\"start\":19.22,\"end\":19.52},{\"word\":\"requires\",\"start\":19.52,\"end\":20.09},{\"word\":\"careful\",\"start\":20.09,\"end\":20.56},{\"word\":\"buffering\",\"start\":20.56,\"end\":21.02},{\"word\":\"and\",\"start\":21.02,\"end\":21.19},{\"word\":\"page\",\"start\":21.2,\"end\":21.42},{\"word\":\"table\",\"start\":21.43,\"end\":21.83},{\"word\":\"management\",\"start\":21.83,\"end\":22.37},{\"word\":\"to\",\"start\":22.37,\"end\":22.52},{\"word\":\"reduce\",\"start\":22.52,\"end\":22.88},{\"word\":\"startup\",\"start\":22.88,\"end\":23.37},{\"word\":\"latency.\",\"start\":23.37,\"end\":24.1},{\"word\":\"Section\",\"start\":24.2,\"end\":24.76},{\"word\":\"3\",\"start\":24.76,\"end\":25.02},{\"word\":\"covers\",\"start\":25.02,\"end\":25.42},{\"word\":\"audio\",\"start\":25.42,\"end\":25.82},{\"word\":\"pipelines.\",\"start\":25.82,\"end\":26.66}]},{\"id\":3,\"seek\":0,\"start\":26.77,\"end\":34.24,\"text\":\" Converting compressed recordings to 16 kHz mono PELS code modulation ensures consistent input frames for the encoder.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Converting\",\"start\":26.77,\"end\":27.32},{\"word\":\"compressed\",\"start\":27.32,\"end\":27.83},{\"word\":\"recordings\",\"start\":27.83,\"end\":28.35},{\"word\":\"to\",\"start\":28.35,\"end\":28.48},{\"word\":\"16\",\"start\":28.48,\"end\":29.06},{\"word\":\"kHz\",\"start\":29.06,\"end\":29.7},{\"word\":\"mono\",\"start\":29.71,\"end\":30.11},{\"word\":\"PELS\",\"start\":30.11,\"end\":30.39},{\"word\":\"code\",\"start\":30.39,\"end\":30.62},{\"word\":\"modulation\",\"start\":30.62,\"end\":31.4},{\"word\":\"ensures\",\"start\":31.4,\"end\":31.86},{\"word\":\"consistent\",\"start\":31.86,\"end\":32.37},{\"word\":\"input\",\"start\":32.37,\"end\":32.79},{\"word\":\"frames\",\"start\":32.79,\"end\":33.29},{\"word\":\"for\",\"start\":33.29,\"end\":33.48},{\"word\":\"the\",\"start\":33.48,\"end\":33.61},{\"word\":\"encoder.\",\"start\":33.61,\"end\":34.24}]},{\"id\":4,\"seek\":0,\"start\":34.38,\"end\":44.69,\"text\":\" Section 4 covers multi chunk decoding. Longer recordings are divided into overlapping windows so that attention memory stays bounded while maintaining word boundary accuracy.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Section\",\"start\":34.38,\"end\":34.9},{\"word\":\"4\",\"start\":34.91,\"end\":35.22},{\"word\":\"covers\",\"start\":35.22,\"end\":35.66},{\"word\":\"multi\",\"start\":35.67,\"end\":36.05},{\"word\":\"chunk\",\"start\":36.05,\"end\":36.4},{\"word\":\"decoding.\",\"start\":36.4,\"end\":37.02},{\"word\":\"Longer\",\"start\":37.1,\"end\":37.49},{\"word\":\"recordings\",\"start\":37.5,\"end\":38.2},{\"word\":\"are\",\"start\":38.2,\"end\":38.37},{\"word\":\"divided\",\"start\":38.37,\"end\":38.75},{\"word\":\"into\",\"start\":38.75,\"end\":39.07},{\"word\":\"overlapping\",\"start\":39.07,\"end\":39.78},{\"word\":\"windows\",\"start\":39.79,\"end\":40.21},{\"word\":\"so\",\"start\":40.21,\"end\":40.38},{\"word\":\"that\",\"start\":40.38,\"end\":40.6},{\"word\":\"attention\",\"start\":40.6,\"end\":41.15},{\"word\":\"memory\",\"start\":41.15,\"end\":41.51},{\"word\":\"stays\",\"start\":41.51,\"end\":41.88},{\"word\":\"bounded\",\"start\":41.88,\"end\":42.36},{\"word\":\"while\",\"start\":42.36,\"end\":42.54},{\"word\":\"maintaining\",\"start\":42.54,\"end\":43.16},{\"word\":\"word\",\"start\":43.16,\"end\":43.49},{\"word\":\"boundary\",\"start\":43.49,\"end\":44.01},{\"word\":\"accuracy.\",\"start\":44.01,\"end\":44.69}]},{\"id\":5,\"seek\":0,\"start\":44.8,\"end\":47.99,\"text\":\" Section 5 covers verification and repeatability.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Section\",\"start\":44.8,\"end\":45.34},{\"word\":\"5\",\"start\":45.34,\"end\":45.69},{\"word\":\"covers\",\"start\":45.69,\"end\":46.1},{\"word\":\"verification\",\"start\":46.1,\"end\":46.85},{\"word\":\"and\",\"start\":46.85,\"end\":47.01},{\"word\":\"repeatability.\",\"start\":47.01,\"end\":47.99}]},{\"id\":6,\"seek\":0,\"start\":48.17,\"end\":57.69,\"text\":\" Every optimization must preserve output correctness, fallback behavior, and clean process teardown after completion. Section 6 concludes the recording.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Every\",\"start\":48.17,\"end\":48.53},{\"word\":\"optimization\",\"start\":48.54,\"end\":49.37},{\"word\":\"must\",\"start\":49.37,\"end\":49.64},{\"word\":\"preserve\",\"start\":49.64,\"end\":50.13},{\"word\":\"output\",\"start\":50.13,\"end\":50.54},{\"word\":\"correctness,\",\"start\":50.54,\"end\":51.25},{\"word\":\"fallback\",\"start\":51.32,\"end\":51.94},{\"word\":\"behavior,\",\"start\":51.94,\"end\":52.58},{\"word\":\"and\",\"start\":52.77,\"end\":52.95},{\"word\":\"clean\",\"start\":52.95,\"end\":53.27},{\"word\":\"process\",\"start\":53.3,\"end\":53.85},{\"word\":\"teardown\",\"start\":53.85,\"end\":54.38},{\"word\":\"after\",\"start\":54.38,\"end\":54.63},{\"word\":\"completion.\",\"start\":54.63,\"end\":55.35},{\"word\":\"Section\",\"start\":55.42,\"end\":55.95},{\"word\":\"6\",\"start\":55.95,\"end\":56.32},{\"word\":\"concludes\",\"start\":56.32,\"end\":56.86},{\"word\":\"the\",\"start\":56.86,\"end\":56.97},{\"word\":\"recording.\",\"start\":56.98,\"end\":57.69}]},{\"id\":7,\"seek\":0,\"start\":57.77,\"end\":65.23,\"text\":\" Remember to verify hardware command submission counters and document exact reproduction steps with sample sizes and timing units.\",\"tokens\":[],\"temperature\":0.0,\"avg_logprob\":0.0,\"compression_ratio\":0.0,\"no_speech_prob\":0.0,\"words\":[{\"word\":\"Remember\",\"start\":57.77,\"end\":58.21},{\"word\":\"to\",\"start\":58.21,\"end\":58.34},{\"word\":\"verify\",\"start\":58.34,\"end\":58.75},{\"word\":\"hardware\",\"start\":58.76,\"end\":59.19},{\"word\":\"command\",\"start\":59.19,\"end\":59.62},{\"word\":\"submission\",\"start\":59.62,\"end\":60.18},{\"word\":\"counters\",\"start\":60.18,\"end\":60.81},{\"word\":\"and\",\"start\":60.82,\"end\":60.98},{\"word\":\"document\",\"start\":60.98,\"end\":61.55},{\"word\":\"exact\",\"start\":61.55,\"end\":61.92},{\"word\":\"reproduction\",\"start\":61.93,\"end\":62.72},{\"word\":\"steps\",\"start\":62.72,\"end\":63.09},{\"word\":\"with\",\"start\":63.09,\"end\":63.23},{\"word\":\"sample\",\"start\":63.23,\"end\":63.62},{\"word\":\"sizes\",\"start\":63.62,\"end\":64.16},{\"word\":\"and\",\"start\":64.16,\"end\":64.31},{\"word\":\"timing\",\"start\":64.31,\"end\":64.73},{\"word\":\"units.\",\"start\":64.73,\"end\":65.23}]}],\"model\":\"cohere-transcribe2:nano\",\"words\":[{\"word\":\"Welcome\",\"start\":0.21,\"end\":0.61},{\"word\":\"to\",\"start\":0.61,\"end\":0.77},{\"word\":\"the\",\"start\":0.77,\"end\":0.93},{\"word\":\"extended\",\"start\":0.93,\"end\":1.52},{\"word\":\"local\",\"start\":1.52,\"end\":1.84},{\"word\":\"speech\",\"start\":1.84,\"end\":2.22},{\"word\":\"transcription\",\"start\":2.23,\"end\":3.07},{\"word\":\"benchmark\",\"start\":3.07,\"end\":3.59},{\"word\":\"for\",\"start\":3.59,\"end\":3.75},{\"word\":\"the\",\"start\":3.75,\"end\":3.83},{\"word\":\"neural\",\"start\":3.83,\"end\":4.2},{\"word\":\"processing\",\"start\":4.2,\"end\":4.91},{\"word\":\"unit.\",\"start\":4.91,\"end\":5.32},{\"word\":\"Section\",\"start\":5.42,\"end\":5.92},{\"word\":\"1\",\"start\":5.92,\"end\":6.11},{\"word\":\"covers\",\"start\":6.11,\"end\":6.51},{\"word\":\"system\",\"start\":6.51,\"end\":6.86},{\"word\":\"architecture.\",\"start\":6.86,\"end\":7.78},{\"word\":\"The\",\"start\":8.01,\"end\":8.1},{\"word\":\"processor\",\"start\":8.1,\"end\":8.8},{\"word\":\"includes\",\"start\":8.8,\"end\":9.36},{\"word\":\"four\",\"start\":9.36,\"end\":9.51},{\"word\":\"high\",\"start\":9.51,\"end\":9.69},{\"word\":\"performance\",\"start\":9.69,\"end\":10.26},{\"word\":\"cores\",\"start\":10.26,\"end\":10.59},{\"word\":\"and\",\"start\":10.59,\"end\":10.72},{\"word\":\"six\",\"start\":10.72,\"end\":11.1},{\"word\":\"efficiency\",\"start\":11.1,\"end\":11.77},{\"word\":\"cores\",\"start\":11.77,\"end\":12.13},{\"word\":\"alongside\",\"start\":12.13,\"end\":12.76},{\"word\":\"an\",\"start\":12.76,\"end\":12.85},{\"word\":\"eight\",\"start\":12.85,\"end\":13.13},{\"word\":\"column\",\"start\":13.13,\"end\":13.61},{\"word\":\"accelerator.\",\"start\":13.61,\"end\":14.39},{\"word\":\"Section\",\"start\":14.51,\"end\":15.04},{\"word\":\"2\",\"start\":15.04,\"end\":15.24},{\"word\":\"covers\",\"start\":15.24,\"end\":15.62},{\"word\":\"storage\",\"start\":15.63,\"end\":16.14},{\"word\":\"and\",\"start\":16.14,\"end\":16.32},{\"word\":\"memory\",\"start\":16.32,\"end\":16.7},{\"word\":\"behavior.\",\"start\":16.7,\"end\":17.3},{\"word\":\"Reading\",\"start\":17.51,\"end\":17.83},{\"word\":\"large\",\"start\":17.83,\"end\":18.23},{\"word\":\"model\",\"start\":18.23,\"end\":18.61},{\"word\":\"weights\",\"start\":18.61,\"end\":18.99},{\"word\":\"from\",\"start\":18.99,\"end\":19.22},{\"word\":\"disk\",\"start\":19.22,\"end\":19.52},{\"word\":\"requires\",\"start\":19.52,\"end\":20.09},{\"word\":\"careful\",\"start\":20.09,\"end\":20.56},{\"word\":\"buffering\",\"start\":20.56,\"end\":21.02},{\"word\":\"and\",\"start\":21.02,\"end\":21.19},{\"word\":\"page\",\"start\":21.2,\"end\":21.42},{\"word\":\"table\",\"start\":21.43,\"end\":21.83},{\"word\":\"management\",\"start\":21.83,\"end\":22.37},{\"word\":\"to\",\"start\":22.37,\"end\":22.52},{\"word\":\"reduce\",\"start\":22.52,\"end\":22.88},{\"word\":\"startup\",\"start\":22.88,\"end\":23.37},{\"word\":\"latency.\",\"start\":23.37,\"end\":24.1},{\"word\":\"Section\",\"start\":24.2,\"end\":24.76},{\"word\":\"3\",\"start\":24.76,\"end\":25.02},{\"word\":\"covers\",\"start\":25.02,\"end\":25.42},{\"word\":\"audio\",\"start\":25.42,\"end\":25.82},{\"word\":\"pipelines.\",\"start\":25.82,\"end\":26.66},{\"word\":\"Converting\",\"start\":26.77,\"end\":27.32},{\"word\":\"compressed\",\"start\":27.32,\"end\":27.83},{\"word\":\"recordings\",\"start\":27.83,\"end\":28.35},{\"word\":\"to\",\"start\":28.35,\"end\":28.48},{\"word\":\"16\",\"start\":28.48,\"end\":29.06},{\"word\":\"kHz\",\"start\":29.06,\"end\":29.7},{\"word\":\"mono\",\"start\":29.71,\"end\":30.11},{\"word\":\"PELS\",\"start\":30.11,\"end\":30.39},{\"word\":\"code\",\"start\":30.39,\"end\":30.62},{\"word\":\"modulation\",\"start\":30.62,\"end\":31.4},{\"word\":\"ensures\",\"start\":31.4,\"end\":31.86},{\"word\":\"consistent\",\"start\":31.86,\"end\":32.37},{\"word\":\"input\",\"start\":32.37,\"end\":32.79},{\"word\":\"frames\",\"start\":32.79,\"end\":33.29},{\"word\":\"for\",\"start\":33.29,\"end\":33.48},{\"word\":\"the\",\"start\":33.48,\"end\":33.61},{\"word\":\"encoder.\",\"start\":33.61,\"end\":34.24},{\"word\":\"Section\",\"start\":34.38,\"end\":34.9},{\"word\":\"4\",\"start\":34.91,\"end\":35.22},{\"word\":\"covers\",\"start\":35.22,\"end\":35.66},{\"word\":\"multi\",\"start\":35.67,\"end\":36.05},{\"word\":\"chunk\",\"start\":36.05,\"end\":36.4},{\"word\":\"decoding.\",\"start\":36.4,\"end\":37.02},{\"word\":\"Longer\",\"start\":37.1,\"end\":37.49},{\"word\":\"recordings\",\"start\":37.5,\"end\":38.2},{\"word\":\"are\",\"start\":38.2,\"end\":38.37},{\"word\":\"divided\",\"start\":38.37,\"end\":38.75},{\"word\":\"into\",\"start\":38.75,\"end\":39.07},{\"word\":\"overlapping\",\"start\":39.07,\"end\":39.78},{\"word\":\"windows\",\"start\":39.79,\"end\":40.21},{\"word\":\"so\",\"start\":40.21,\"end\":40.38},{\"word\":\"that\",\"start\":40.38,\"end\":40.6},{\"word\":\"attention\",\"start\":40.6,\"end\":41.15},{\"word\":\"memory\",\"start\":41.15,\"end\":41.51},{\"word\":\"stays\",\"start\":41.51,\"end\":41.88},{\"word\":\"bounded\",\"start\":41.88,\"end\":42.36},{\"word\":\"while\",\"start\":42.36,\"end\":42.54},{\"word\":\"maintaining\",\"start\":42.54,\"end\":43.16},{\"word\":\"word\",\"start\":43.16,\"end\":43.49},{\"word\":\"boundary\",\"start\":43.49,\"end\":44.01},{\"word\":\"accuracy.\",\"start\":44.01,\"end\":44.69},{\"word\":\"Section\",\"start\":44.8,\"end\":45.34},{\"word\":\"5\",\"start\":45.34,\"end\":45.69},{\"word\":\"covers\",\"start\":45.69,\"end\":46.1},{\"word\":\"verification\",\"start\":46.1,\"end\":46.85},{\"word\":\"and\",\"start\":46.85,\"end\":47.01},{\"word\":\"repeatability.\",\"start\":47.01,\"end\":47.99},{\"word\":\"Every\",\"start\":48.17,\"end\":48.53},{\"word\":\"optimization\",\"start\":48.54,\"end\":49.37},{\"word\":\"must\",\"start\":49.37,\"end\":49.64},{\"word\":\"preserve\",\"start\":49.64,\"end\":50.13},{\"word\":\"output\",\"start\":50.13,\"end\":50.54},{\"word\":\"correctness,\",\"start\":50.54,\"end\":51.25},{\"word\":\"fallback\",\"start\":51.32,\"end\":51.94},{\"word\":\"behavior,\",\"start\":51.94,\"end\":52.58},{\"word\":\"and\",\"start\":52.77,\"end\":52.95},{\"word\":\"clean\",\"start\":52.95,\"end\":53.27},{\"word\":\"process\",\"start\":53.3,\"end\":53.85},{\"word\":\"teardown\",\"start\":53.85,\"end\":54.38},{\"word\":\"after\",\"start\":54.38,\"end\":54.63},{\"word\":\"completion.\",\"start\":54.63,\"end\":55.35},{\"word\":\"Section\",\"start\":55.42,\"end\":55.95},{\"word\":\"6\",\"start\":55.95,\"end\":56.32},{\"word\":\"concludes\",\"start\":56.32,\"end\":56.86},{\"word\":\"the\",\"start\":56.86,\"end\":56.97},{\"word\":\"recording.\",\"start\":56.98,\"end\":57.69},{\"word\":\"Remember\",\"start\":57.77,\"end\":58.21},{\"word\":\"to\",\"start\":58.21,\"end\":58.34},{\"word\":\"verify\",\"start\":58.34,\"end\":58.75},{\"word\":\"hardware\",\"start\":58.76,\"end\":59.19},{\"word\":\"command\",\"start\":59.19,\"end\":59.62},{\"word\":\"submission\",\"start\":59.62,\"end\":60.18},{\"word\":\"counters\",\"start\":60.18,\"end\":60.81},{\"word\":\"and\",\"start\":60.82,\"end\":60.98},{\"word\":\"document\",\"start\":60.98,\"end\":61.55},{\"word\":\"exact\",\"start\":61.55,\"end\":61.92},{\"word\":\"reproduction\",\"start\":61.93,\"end\":62.72},{\"word\":\"steps\",\"start\":62.72,\"end\":63.09},{\"word\":\"with\",\"start\":63.09,\"end\":63.23},{\"word\":\"sample\",\"start\":63.23,\"end\":63.62},{\"word\":\"sizes\",\"start\":63.62,\"end\":64.16},{\"word\":\"and\",\"start\":64.16,\"end\":64.31},{\"word\":\"timing\",\"start\":64.31,\"end\":64.73},{\"word\":\"units.\",\"start\":64.73,\"end\":65.23}]}",
+      "all_equal": true
+    }
+  },
+  "tr_196s_wav": {
+    "before": {
+      "wall_s": {
+        "n": 3,
+        "median": 3.4577,
+        "mean": 3.4362,
+        "min": 3.3856,
+        "max": 3.4654,
+        "samples": [
+          3.4654,
+          3.4577,
+          3.3856
+        ]
+      },
+      "output": "Welcome to the extended local speech transcription benchmark for the neural processing unit. Section 1 covers system architecture. The processor includes four high performance cores and six efficiency cores alongside an eight column accelerator. Section 2 covers storage and memory behavior. Reading large model weights from disk requires careful buffering and page table management to reduce startup latency. Section 3 covers audio pipelines. Converting compressed recordings to 16 kHz mono PELS code modulation ensures consistent input frames for the encoder. Section 4 covers multi chunk decoding. Longer recordings are divided into overlapping windows so that attention memory stays bounded while maintaining word boundary accuracy. Section 5 covers verification and repeatability. Every optimization must preserve output correctness, fallback behavior, and clean process teardown after completion. Section 6 concludes the recording. Remember to verify hardware command submission counters and document exact reproduction steps with sample sizes and timing units. Welcome to the extended local speech transcription benchmark for the neural processing unit. Section 1 covers system architecture. The processor includes four high performance cores and six efficiency cores alongside an eight column accelerator. Section 2 covers storage and memory behavior. Reading large model weights from disk requires careful buffering and page table management to reduce startup latency. Section 3 covers audio pipelines. Converting compressed recordings to 16 kHz mono PELS code modulation ensures consistent input frames for the encoder. Section 4 covers multi chunk decoding. Longer recordings are divided into overlapping windows so that attention memory stays bounded while maintaining word boundary accuracy. Section 5 covers verification and repeatability. Every optimization must preserve output correctness, fallback behavior, and clean process teardown after completion. Section 6 concludes the recording. Remember to verify hardware command submission counters and document exact reproduction steps with sample sizes and timing units. Welcome to the extended local speech transcription benchmark for the neural processing unit. Section 1 covers system architecture. The processor includes four high performance cores and six efficiency cores alongside an eight column accelerator. Section 2 covers storage and memory behavior. Reading large model weights from disk requires careful buffering and page table management to reduce startup latency. Section 3 covers audio pipelines. Converting compressed recordings to 16 kHz mono PELS code modulation ensures consistent input frames for the encoder. Section 4 covers multi chunk decoding. Longer recordings are divided into overlapping windows so that attention memory stays bounded while maintaining word boundary accuracy. Section 5 covers verification and repeatability. Every optimization must preserve output correctness, fallback behavior, and clean process teardown after completion. Section 6 concludes the recording. Remember to verify hardware command submission counters and document exact reproduction steps with sample sizes and timing units.",
+      "all_equal": true
+    },
+    "after_oneshot": {
+      "wall_s": {
+        "n": 3,
+        "median": 3.3031,
+        "mean": 3.3065,
+        "min": 3.2889,
+        "max": 3.3275,
+        "samples": [
+          3.2889,
+          3.3275,
+          3.3031
+        ]
+      },
+      "output": "Welcome to the extended local speech transcription benchmark for the neural processing unit. Section 1 covers system architecture. The processor includes four high performance cores and six efficiency cores alongside an eight column accelerator. Section 2 covers storage and memory behavior. Reading large model weights from disk requires careful buffering and page table management to reduce startup latency. Section 3 covers audio pipelines. Converting compressed recordings to 16 kHz mono PELS code modulation ensures consistent input frames for the encoder. Section 4 covers multi chunk decoding. Longer recordings are divided into overlapping windows so that attention memory stays bounded while maintaining word boundary accuracy. Section 5 covers verification and repeatability. Every optimization must preserve output correctness, fallback behavior, and clean process teardown after completion. Section 6 concludes the recording. Remember to verify hardware command submission counters and document exact reproduction steps with sample sizes and timing units. Welcome to the extended local speech transcription benchmark for the neural processing unit. Section 1 covers system architecture. The processor includes four high performance cores and six efficiency cores alongside an eight column accelerator. Section 2 covers storage and memory behavior. Reading large model weights from disk requires careful buffering and page table management to reduce startup latency. Section 3 covers audio pipelines. Converting compressed recordings to 16 kHz mono PELS code modulation ensures consistent input frames for the encoder. Section 4 covers multi chunk decoding. Longer recordings are divided into overlapping windows so that attention memory stays bounded while maintaining word boundary accuracy. Section 5 covers verification and repeatability. Every optimization must preserve output correctness, fallback behavior, and clean process teardown after completion. Section 6 concludes the recording. Remember to verify hardware command submission counters and document exact reproduction steps with sample sizes and timing units. Welcome to the extended local speech transcription benchmark for the neural processing unit. Section 1 covers system architecture. The processor includes four high performance cores and six efficiency cores alongside an eight column accelerator. Section 2 covers storage and memory behavior. Reading large model weights from disk requires careful buffering and page table management to reduce startup latency. Section 3 covers audio pipelines. Converting compressed recordings to 16 kHz mono PELS code modulation ensures consistent input frames for the encoder. Section 4 covers multi chunk decoding. Longer recordings are divided into overlapping windows so that attention memory stays bounded while maintaining word boundary accuracy. Section 5 covers verification and repeatability. Every optimization must preserve output correctness, fallback behavior, and clean process teardown after completion. Section 6 concludes the recording. Remember to verify hardware command submission counters and document exact reproduction steps with sample sizes and timing units.",
+      "all_equal": true
+    },
+    "after_warm": {
+      "wall_s": {
+        "n": 3,
+        "median": 2.082,
+        "mean": 2.0855,
+        "min": 2.0759,
+        "max": 2.0987,
+        "samples": [
+          2.0987,
+          2.082,
+          2.0759
+        ]
+      },
+      "output": "Welcome to the extended local speech transcription benchmark for the neural processing unit. Section 1 covers system architecture. The processor includes four high performance cores and six efficiency cores alongside an eight column accelerator. Section 2 covers storage and memory behavior. Reading large model weights from disk requires careful buffering and page table management to reduce startup latency. Section 3 covers audio pipelines. Converting compressed recordings to 16 kHz mono PELS code modulation ensures consistent input frames for the encoder. Section 4 covers multi chunk decoding. Longer recordings are divided into overlapping windows so that attention memory stays bounded while maintaining word boundary accuracy. Section 5 covers verification and repeatability. Every optimization must preserve output correctness, fallback behavior, and clean process teardown after completion. Section 6 concludes the recording. Remember to verify hardware command submission counters and document exact reproduction steps with sample sizes and timing units. Welcome to the extended local speech transcription benchmark for the neural processing unit. Section 1 covers system architecture. The processor includes four high performance cores and six efficiency cores alongside an eight column accelerator. Section 2 covers storage and memory behavior. Reading large model weights from disk requires careful buffering and page table management to reduce startup latency. Section 3 covers audio pipelines. Converting compressed recordings to 16 kHz mono PELS code modulation ensures consistent input frames for the encoder. Section 4 covers multi chunk decoding. Longer recordings are divided into overlapping windows so that attention memory stays bounded while maintaining word boundary accuracy. Section 5 covers verification and repeatability. Every optimization must preserve output correctness, fallback behavior, and clean process teardown after completion. Section 6 concludes the recording. Remember to verify hardware command submission counters and document exact reproduction steps with sample sizes and timing units. Welcome to the extended local speech transcription benchmark for the neural processing unit. Section 1 covers system architecture. The processor includes four high performance cores and six efficiency cores alongside an eight column accelerator. Section 2 covers storage and memory behavior. Reading large model weights from disk requires careful buffering and page table management to reduce startup latency. Section 3 covers audio pipelines. Converting compressed recordings to 16 kHz mono PELS code modulation ensures consistent input frames for the encoder. Section 4 covers multi chunk decoding. Longer recordings are divided into overlapping windows so that attention memory stays bounded while maintaining word boundary accuracy. Section 5 covers verification and repeatability. Every optimization must preserve output correctness, fallback behavior, and clean process teardown after completion. Section 6 concludes the recording. Remember to verify hardware command submission counters and document exact reproduction steps with sample sizes and timing units.",
+      "all_equal": true
+    }
+  },
+  "tr_ask_cold_disk": {
+    "before": {
+      "wall_s": {
+        "n": 3,
+        "median": 11.2753,
+        "mean": 11.3374,
+        "min": 10.9532,
+        "max": 11.7838,
+        "samples": [
+          11.2753,
+          11.7838,
+          10.9532
+        ]
+      },
+      "output": "The quarterly engineering review starts at 9:30 tomorrow morning in Building 4.",
+      "all_equal": true
+    },
+    "after": {
+      "wall_s": {
+        "n": 3,
+        "median": 6.3198,
+        "mean": 6.3502,
+        "min": 6.1758,
+        "max": 6.555,
+        "samples": [
+          6.555,
+          6.3198,
+          6.1758
+        ]
+      },
+      "output": "The quarterly engineering review starts at 9:30 tomorrow morning in Building 4.",
+      "all_equal": true
+    }
+  },
+  "tr_ask_hot": {
+    "before": {
+      "wall_s": {
+        "n": 3,
+        "median": 6.9311,
+        "mean": 6.9197,
+        "min": 6.8763,
+        "max": 6.9517,
+        "samples": [
+          6.9517,
+          6.8763,
+          6.9311
+        ]
+      },
+      "output": "The quarterly engineering review starts at 9:30 tomorrow morning in Building 4.",
+      "all_equal": true
+    },
+    "after_cold_cohere": {
+      "wall_s": {
+        "n": 3,
+        "median": 6.3208,
+        "mean": 6.3623,
+        "min": 6.315,
+        "max": 6.451,
+        "samples": [
+          6.3208,
+          6.315,
+          6.451
+        ]
+      },
+      "output": "The quarterly engineering review starts at 9:30 tomorrow morning in Building 4.",
+      "all_equal": true
+    },
+    "after_warm_cohere": {
+      "wall_s": {
+        "n": 3,
+        "median": 5.2782,
+        "mean": 5.2817,
+        "min": 5.2378,
+        "max": 5.3291,
+        "samples": [
+          5.2378,
+          5.3291,
+          5.2782
+        ]
+      },
+      "output": "The quarterly engineering review starts at 9:30 tomorrow morning in Building 4.",
+      "all_equal": true
+    }
+  }
+}

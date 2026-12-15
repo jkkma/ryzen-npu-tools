@@ -27,6 +27,8 @@ On a **Ryzen AI 9 365**, keeping the model loaded cut the time to transcribe a 1
 | 65.3 s M4A | 2.407 s | **1.247 s** | 48% |
 | 196 s WAV | 3.303 s | **2.082 s** | 37% |
 
+See [all 11 benchmark cases](benchmarks/2026-12-15/README.md) or [view the raw results](benchmarks/2026-12-15/bench_results.json) from 15 December 2026.
+
 <details>
 <summary>How the measurements were taken</summary>
 
