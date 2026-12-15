@@ -3,7 +3,7 @@
 Two Linux command-line tools for running local AI on an AMD Ryzen AI NPU with [FastFlowLM](https://github.com/ROCm/FastFlowLM).
 
 - **`npu-gemma`** chats with Gemma 4 E4B. Follow-up questions can refer to earlier messages, replies, images, text files and audio clips.
-- **`npu-transcribe`** transcribes a local audio or video file with Cohere Transcribe 2 Nano. Use `--ask` to have Gemma answer a question about the transcript.
+- **`npu-transcribe`** transcribes a local audio or video file with Cohere Transcribe 2 Nano. Use [`--ask`](#ask-a-question-about-a-recording) to get an answer or summary from Gemma.
 
 ## Requirements
 
@@ -172,12 +172,33 @@ npu-transcribe interview.wav
 npu-transcribe -l es entrevista.mp3
 npu-transcribe -f srt talk.mp4 > captions.srt
 npu-transcribe -f verbose_json interview.wav > transcript.json
-npu-transcribe --ask "What decisions were made?" meeting.m4a
 ```
 
 The default output is plain text. Other formats are `json`, `verbose_json`, `srt` and `vtt`. Language detection is automatic unless you pass `-l`. Use `npu-transcribe --help` to list language codes.
 
 The local transcription process stays loaded for 60 seconds after the last request. To release the model after a single call, run `NPU_TRANSCRIBE_IDLE_SECONDS=0 npu-transcribe interview.wav`.
+
+### Ask a question about a recording
+
+`npu-transcribe --ask "QUESTION" FILE` prints **only Gemma's answer**. Cohere first transcribes the speech, then Gemma reads the transcript and your question. Both models run locally. For video files, Gemma can answer questions about what people said, but it cannot see the video frames.
+
+For example, suppose `meeting.m4a` contains a budget update and the date of the next meeting. Here is the output from both commands on the same recording.
+
+```console
+$ npu-transcribe meeting.m4a
+The budget was approved. The next meeting is on Friday at 10 in the morning.
+
+$ npu-transcribe --ask "When is the next meeting? Give only the day and time." meeting.m4a
+Friday at 10 in the morning
+```
+
+You can also request a summary or extract action items and save the answer to a file.
+
+```sh
+npu-transcribe --ask "List each action item, its owner and any deadline mentioned." meeting.m4a > actions.txt
+```
+
+Each call transcribes the file again and answers one question. It shares no history with `npu-gemma`. Use `-l` to specify the spoken language. To save the transcript as well, run a separate command such as `npu-transcribe -f srt meeting.m4a > captions.srt`. The `--ask` and `--format` options cannot be combined.
 
 ## Configuration
 
