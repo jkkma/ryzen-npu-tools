@@ -1,9 +1,107 @@
-# Ryzen NPU tools
+<img src="docs/npu.svg" alt="" width="88" align="right">
 
-Two Linux command-line tools for running local AI on an AMD Ryzen AI NPU with [FastFlowLM](https://github.com/ROCm/FastFlowLM).
+# Ryzen NPU Tools
 
-- **`npu-gemma`** chats with Gemma 4 E4B. Follow-up questions can refer to earlier messages, replies, images, text files and audio clips.
-- **`npu-transcribe`** transcribes a local audio or video file with Cohere Transcribe 2 Nano. Use [`--ask`](#ask-a-question-about-a-recording) to get an answer or summary from Gemma.
+**Transcribe meetings and ask questions about recordings or screenshots from the Linux terminal.** Both tools run on the neural processing unit (NPU) built into AMD Ryzen AI processors. Once the models are installed, you can work offline.
+
+[Benchmarks](#benchmarks) · [Engineering decisions](#engineering-decisions) · [Chat](#chat) · [Transcription](#transcribe) · [Setup](#requirements) · [Verification](#check-the-installation)
+
+```console
+$ npu-transcribe meeting.m4a
+The budget was approved. The next meeting is on Friday at 10 in the morning.
+
+$ npu-transcribe --ask "When is the next meeting? Give only the day and time." meeting.m4a
+Friday at 10 in the morning
+```
+
+- **[`npu-transcribe`](#transcribe)** turns speech into text, subtitles or JSON with Cohere Transcribe 2 Nano. Add [`--ask`](#ask-a-question-about-a-recording) to have Gemma read the transcript and print just the answer.
+- **[`npu-gemma`](#chat)** lets you chat with Gemma 4 E4B about screenshots, text files and audio clips. Attach a file once, then ask follow-up questions in the same session.
+
+## Benchmarks
+
+On a **Ryzen AI 9 365**, keeping the model loaded cut the time to transcribe a 12.4-second clip from **1.66 seconds to 384 ms**. By default, the CLI keeps the model in memory for 60 seconds after each call. It transcribes the audio again on every request.
+
+| Recording | Load model each time | Reuse loaded model | Time saved |
+| --- | ---: | ---: | ---: |
+| 12.4 s WAV | 1.661 s | **0.384 s** | 77% |
+| 65.3 s M4A | 2.407 s | **1.247 s** | 48% |
+| 196 s WAV | 3.303 s | **2.082 s** | 37% |
+
+<details>
+<summary>How the measurements were taken</summary>
+
+These are median wall-clock times for the full `npu-transcribe` command on synthetic speech. Both modes used the same recordings, with model weights already in the Linux file cache. The first timing includes starting and stopping the model process. The second excludes one warm-up call.
+
+- **Hardware and software** — AMD Ryzen AI 9 365 (XDNA 2), Linux Mint 22.3, XRT 2.25 and FastFlowLM 1.0.16.
+- **Samples** — Three runs per case, except for five runs with the loaded model on the 12.4-second clip. The WAV files used plain text output. The M4A used `-l en -f verbose_json`, including media conversion.
+- **Correctness** — Transcript text matched across both modes on all three recordings.
+
+To compare the two modes with your own recording, run these commands in order. The first call warms the file cache. The third loads the model for the final call.
+
+```sh
+NPU_TRANSCRIBE_IDLE_SECONDS=0 npu-transcribe interview.wav > /dev/null
+time env NPU_TRANSCRIBE_IDLE_SECONDS=0 npu-transcribe interview.wav
+npu-transcribe interview.wav > /dev/null
+time npu-transcribe interview.wav
+```
+
+</details>
+
+## Engineering decisions
+
+[FastFlowLM](https://github.com/ROCm/FastFlowLM) runs the models on the NPU. The CLI tools use Python, POSIX shell and C to manage chat history, concurrent requests and model loading.
+
+- **Conversation memory.** The native chat in FastFlowLM 1.0.16 could lose earlier messages. The [Python chat client](lib/gemma_chat.py) sends the conversation with each request and adds a turn to history only after the streamed reply finishes. [Regression tests](tests/test_gemma_chat.py) check that cancellation and context errors leave earlier turns intact.
+- **Concurrent requests.** The [transcription supervisor](npu-transcribe) uses Linux file locks to share one Cohere process and prevent shutdown during active requests. For `--ask`, the CLI loads Gemma while Cohere transcribes if at least 9,500 MiB of memory is available. Otherwise it runs the steps in sequence.
+- **Model startup.** The [optional C11 helper](lib/npu-prefetch.c) reads tensor offsets from model headers and samples the Linux page cache with `mincore()`. Worker threads fetch selected weights from disk while FastFlowLM initializes the NPU.
+
+## Chat
+
+Start [`npu-gemma`](npu-gemma) and use `/input` to attach a file. In this example, both questions refer to the same screenshot.
+
+```text
+>>> /input "report screenshot.png" What is the report title? Give only the title.
+QUARTERLY NPU PERFORMANCE REPORT 2026
+>>> Which processor is listed? Give only the model name.
+AMD RYZEN AI 9 365 XDNA2
+```
+
+Each session starts a local FastFlowLM process on a temporary loopback port. Conversation history lasts until you clear it or exit. Piped input uses one turn per line.
+
+| Command | Action |
+| --- | --- |
+| `/history` | Show the completed exchanges. |
+| `/save` | Write a text transcript under `$FLM_MODEL_PATH/history` or `~/.local/share/fastflowlm/history`. Media appears as placeholders. |
+| `/clear` | Start over in the same session. |
+| `/?` | List all chat commands. |
+| `/bye` | Exit and stop the local chat process. |
+
+Ctrl+C cancels the current reply. Use `npu-gemma --native` for the original FastFlowLM terminal interface, which may forget earlier turns on FastFlowLM 1.0.16.
+
+## Transcribe
+
+```sh
+npu-transcribe interview.wav
+npu-transcribe -l es entrevista.mp3
+npu-transcribe -f srt talk.mp4 > captions.srt
+npu-transcribe -f verbose_json interview.wav > transcript.json
+```
+
+The default output is plain text. Other formats are `json`, `verbose_json`, `srt` and `vtt`. Language detection is automatic unless you pass `-l`. Use `npu-transcribe --help` to list language codes.
+
+The local transcription process stays loaded for 60 seconds after the last request. To release the model after a single call, run `NPU_TRANSCRIBE_IDLE_SECONDS=0 npu-transcribe interview.wav`.
+
+### Ask a question about a recording
+
+`npu-transcribe --ask "QUESTION" FILE` prints **only Gemma's answer**. Cohere first transcribes the speech, then Gemma reads the transcript and your question. Both models run locally. For video files, Gemma can answer questions about what people said, but it cannot see the video frames.
+
+Use a prompt to summarize a meeting or extract action items. Redirect the answer to save it to a file.
+
+```sh
+npu-transcribe --ask "List each action item, its owner and any deadline mentioned." meeting.m4a > actions.txt
+```
+
+Each call transcribes the file again and answers one question. It shares no history with `npu-gemma`. Use `-l` to specify the spoken language. To save the transcript as well, run a separate command such as `npu-transcribe -f srt meeting.m4a > captions.srt`. The `--ask` and `--format` options cannot be combined.
 
 ## Requirements
 
@@ -141,64 +239,6 @@ The optional prefetch helper reads selected model weights during startup. Build 
 cc -std=c11 -O2 -pthread lib/npu-prefetch.c -o npu-prefetch
 install -m 755 npu-prefetch "$HOME/.local/opt/fastflowlm/"
 ```
-
-## Chat
-
-Start `npu-gemma` and enter one message at a time.
-
-```text
-My project is called Maple. Reply with OK.
-What is my project called?
-/input "report screenshot.png" What year appears in the title?
-What else is shown in the screenshot?
-```
-
-Each session starts a local FastFlowLM process on a temporary loopback port. Conversation history lasts until you clear it or exit. Piped input uses one turn per line.
-
-| Command | Action |
-| --- | --- |
-| `/history` | Show the completed exchanges. |
-| `/save` | Write a text transcript under `$FLM_MODEL_PATH/history` or `~/.local/share/fastflowlm/history`. Media appears as placeholders. |
-| `/clear` | Start over in the same session. |
-| `/?` | List all chat commands. |
-| `/bye` | Exit and stop the local chat process. |
-
-Ctrl+C cancels the current reply. Use `npu-gemma --native` for the original FastFlowLM terminal interface, which may forget earlier turns on FastFlowLM 1.0.16.
-
-## Transcribe
-
-```sh
-npu-transcribe interview.wav
-npu-transcribe -l es entrevista.mp3
-npu-transcribe -f srt talk.mp4 > captions.srt
-npu-transcribe -f verbose_json interview.wav > transcript.json
-```
-
-The default output is plain text. Other formats are `json`, `verbose_json`, `srt` and `vtt`. Language detection is automatic unless you pass `-l`. Use `npu-transcribe --help` to list language codes.
-
-The local transcription process stays loaded for 60 seconds after the last request. To release the model after a single call, run `NPU_TRANSCRIBE_IDLE_SECONDS=0 npu-transcribe interview.wav`.
-
-### Ask a question about a recording
-
-`npu-transcribe --ask "QUESTION" FILE` prints **only Gemma's answer**. Cohere first transcribes the speech, then Gemma reads the transcript and your question. Both models run locally. For video files, Gemma can answer questions about what people said, but it cannot see the video frames.
-
-For example, suppose `meeting.m4a` contains a budget update and the date of the next meeting. Here is the output from both commands on the same recording.
-
-```console
-$ npu-transcribe meeting.m4a
-The budget was approved. The next meeting is on Friday at 10 in the morning.
-
-$ npu-transcribe --ask "When is the next meeting? Give only the day and time." meeting.m4a
-Friday at 10 in the morning
-```
-
-You can also request a summary or extract action items and save the answer to a file.
-
-```sh
-npu-transcribe --ask "List each action item, its owner and any deadline mentioned." meeting.m4a > actions.txt
-```
-
-Each call transcribes the file again and answers one question. It shares no history with `npu-gemma`. Use `-l` to specify the spoken language. To save the transcript as well, run a separate command such as `npu-transcribe -f srt meeting.m4a > captions.srt`. The `--ask` and `--format` options cannot be combined.
 
 ## Configuration
 
