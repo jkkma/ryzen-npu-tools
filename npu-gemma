@@ -1,0 +1,82 @@
+#!/bin/sh
+# Run interactive Gemma on the NPU.
+set -eu
+native=0
+if [ "${1:-}" = "--native" ]; then
+    native=1
+    shift
+fi
+skip_prefetch=0
+for arg in "$@"; do
+    case "$arg" in
+        -a|-a?*|--asr|--asr=*|--timestamps)
+            printf '%s\n' 'To ask Gemma about a recording, run npu-transcribe --ask "Your question" recording.m4a.' >&2
+            exit 2
+            ;;
+        -h|--help)
+            skip_prefetch=1
+            ;;
+        -v|--version)
+            native=1
+            skip_prefetch=1
+            ;;
+        -i|-i?*|--prompt|--prompt=*)
+            native=1
+            ;;
+    esac
+done
+
+# Match physical core count on this 4 Zen 5 + 6 Zen 5c laptop (caller-overridable).
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-10}"
+
+# Use tcmalloc when available to speed up 32 MB tokenizer.json parsing and
+# NPU sequence assembly during model load and prefill (opt out: NPU_TCMALLOC=0).
+if [ "${NPU_TCMALLOC:-1}" != "0" ]; then
+    tcmalloc="/lib/x86_64-linux-gnu/libtcmalloc_minimal.so.4"
+    if [ -r "$tcmalloc" ]; then
+        case ":${LD_PRELOAD:-}:" in
+            *":$tcmalloc:"*) ;;
+            *) export LD_PRELOAD="${LD_PRELOAD:+$LD_PRELOAD:}$tcmalloc" ;;
+        esac
+    fi
+fi
+
+# If available memory is tight, ask any idle npu-transcribe Cohere helper
+# (via SIGUSR1 = stop only if idle) to release its memory before Gemma loads.
+if [ "$skip_prefetch" -eq 0 ] && [ -r /proc/meminfo ]; then
+    mem_avail_kb=$(awk '/^MemAvailable:/ { print $2; exit }' /proc/meminfo 2>/dev/null || echo 0)
+    if [ "${mem_avail_kb:-0}" -gt 0 ] && [ "$mem_avail_kb" -lt 7680000 ]; then
+        if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -d "$XDG_RUNTIME_DIR" ]; then
+            rt_dir="$XDG_RUNTIME_DIR/npu-transcribe"
+        else
+            rt_dir="/tmp/npu-transcribe-$(id -u)"
+        fi
+        if [ -O "$rt_dir/asr.json" ]; then
+            sup_pid=$(sed -n 's/.*"supervisor_pid"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$rt_dir/asr.json" 2>/dev/null || true)
+            if [ -n "$sup_pid" ]; then
+                kill -USR1 "$sup_pid" 2>/dev/null || true
+            fi
+        fi
+    fi
+fi
+
+# Overlap cold-disk weight prefetching with tokenizer.json parsing and XRT setup.
+# Skips in <2 ms via mincore() when already hot; auto-exits when parent exits.
+prefetch_pid=
+if [ "$skip_prefetch" -eq 0 ] && [ "${NPU_PREFETCH:-1}" != "0" ]; then
+    prefetch="$HOME/.local/opt/fastflowlm/npu-prefetch"
+    model_dir="${FLM_MODEL_PATH:-$HOME/.local/share/fastflowlm}/models/Gemma4-E4B-IT-NPU2"
+    if [ -x "$prefetch" ] && [ -r "$model_dir/model.q4nx" ]; then
+        "$prefetch" gemma "$model_dir" </dev/null >/dev/null 2>&1 &
+        prefetch_pid=$!
+    fi
+fi
+
+if [ "$native" -eq 1 ]; then
+    exec "$HOME/.local/bin/flm" run gemma4-it:e4b --backend flm --ctx-len "${FLM_GEMMA_CONTEXT:-32768}" "$@"
+fi
+
+# FastFlowLM 1.0.16's Gemma runner renders only the current prompt.
+# Keep the conversation as role-tagged messages in one local session.
+export NPU_GEMMA_PREFETCH_PID="$prefetch_pid"
+exec /usr/bin/python3 -I "$HOME/.local/opt/fastflowlm/gemma_chat.py" "$@"

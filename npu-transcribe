@@ -1,0 +1,755 @@
+#!/usr/bin/python3
+"""Transcribe local audio or video with Cohere Transcribe 2 Nano on the AMD NPU."""
+import argparse
+import fcntl
+import http.client
+import json
+import os
+from pathlib import Path
+import secrets
+import shutil
+import signal
+import socket
+import subprocess as sp
+import sys
+import tempfile
+import time
+import wave
+
+ASR = 'cohere-transcribe2:nano'
+CHAT = 'gemma4-it:e4b'
+CHUNK_BYTES = 256 * 1024
+POLL_INTERVAL = 0.010
+DEFAULT_IDLE_SECONDS = 60.0
+DEFAULT_DECODE_BATCH = '8'
+PARALLEL_ASK_MIN_MEM_MIB = 9500
+SHM_MIN_FREE_BYTES = 512 * 1024 * 1024
+TCMALLOC_PATH = '/lib/x86_64-linux-gnu/libtcmalloc_minimal.so.4'
+STATE_VERSION = 1
+
+
+def pick_port():
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1', 0))
+        return sock.getsockname()[1]
+
+
+def owns_listener(pid, port):
+    # Send audio only to the loopback listener held by our FastFlowLM process.
+    target = f'0100007F:{port:04X}'
+    try:
+        inode = None
+        for line in Path('/proc/net/tcp').read_text().splitlines()[1:]:
+            fields = line.split()
+            if len(fields) > 9 and fields[1] == target and fields[3] == '0A':
+                inode = f'socket:[{fields[9]}]'
+                break
+        if inode is None:
+            return False
+        for fd in Path(f'/proc/{pid}/fd').iterdir():
+            try:
+                if os.readlink(fd) == inode:
+                    return True
+            except OSError:
+                pass
+    except OSError:
+        pass
+    return False
+
+
+def is_ready_wav(path):
+    # Skip FFmpeg when the input is already a valid 16 kHz mono 16-bit PCM WAV.
+    try:
+        with wave.open(str(path), 'rb') as wf:
+            return (
+                wf.getnchannels() == 1
+                and wf.getframerate() == 16000
+                and wf.getsampwidth() == 2
+                and wf.getcomptype() == 'NONE'
+                and wf.getnframes() > 0
+            )
+    except (OSError, wave.Error, EOFError):
+        return False
+
+
+def stop_process(proc, timeout=5):
+    if proc is None or proc.poll() is not None:
+        return
+    proc.terminate()
+    try:
+        proc.wait(timeout=timeout)
+    except sp.TimeoutExpired:
+        proc.kill()
+        proc.wait()
+
+
+def read_log_tail(log_obj, limit=1600):
+    try:
+        if isinstance(log_obj, Path):
+            return log_obj.read_bytes()[-limit:].decode(errors='replace')
+        log_obj.seek(0)
+        return log_obj.read()[-limit:].decode(errors='replace')
+    except OSError:
+        return ''
+
+
+def wait_for_listener(server, port, log, name, timeout=60):
+    deadline = time.monotonic() + timeout
+    while server.poll() is None and time.monotonic() < deadline:
+        if owns_listener(server.pid, port):
+            return
+        time.sleep(POLL_INTERVAL)
+    raise SystemExit(f'{name} failed to start.\n' + read_log_tail(log))
+
+
+def mem_available_mib():
+    try:
+        for line in Path('/proc/meminfo').read_text().splitlines():
+            if line.startswith('MemAvailable:'):
+                return int(line.split()[1]) // 1024
+    except (OSError, ValueError):
+        pass
+    return 0
+
+
+def launch_prefetch(kind):
+    if os.environ.get('NPU_PREFETCH', '1') == '0':
+        return None
+    prefetch = Path.home() / '.local/opt/fastflowlm/npu-prefetch'
+    if not (prefetch.is_file() and os.access(prefetch, os.X_OK)):
+        return None
+    model_base = Path(os.environ.get('FLM_MODEL_PATH') or (Path.home() / '.local/share/fastflowlm')) / 'models'
+    model_dir = model_base / ('Gemma4-E4B-IT-NPU2' if kind == 'gemma' else 'Cohere-Transcribe-2.0-Nano-NPU2')
+    if not model_dir.is_dir():
+        return None
+    try:
+        return sp.Popen(
+            [str(prefetch), kind, str(model_dir)],
+            stdin=sp.DEVNULL,
+            stdout=sp.DEVNULL,
+            stderr=sp.DEVNULL,
+            close_fds=True,
+        )
+    except OSError:
+        return None
+
+
+def make_cohere_env():
+    env = os.environ.copy()
+    # Cohere's weight packer reads COHERE_ASR_THREADS (not OMP_NUM_THREADS);
+    # 16 threads spread across the hybrid 4 Zen 5 + 6 Zen 5c topology speeds up
+    # cold packing, while DECODE_BATCH=8 improves both cold and warm decoding
+    # across short (12s) through long (3+ min) recordings.
+    env.setdefault('COHERE_ASR_THREADS', '16')
+    env.setdefault('COHERE_ASR_DECODE_BATCH', DEFAULT_DECODE_BATCH)
+    env.setdefault('OMP_PROC_BIND', 'spread')
+    return env
+
+
+def make_gemma_env():
+    env = os.environ.copy()
+    env.setdefault('OMP_NUM_THREADS', '10')
+    if os.environ.get('NPU_TCMALLOC', '1') != '0' and os.access(TCMALLOC_PATH, os.R_OK):
+        existing = env.get('LD_PRELOAD', '')
+        parts = [p for p in existing.split(':') if p]
+        if TCMALLOC_PATH not in parts:
+            parts.append(TCMALLOC_PATH)
+            env['LD_PRELOAD'] = ':'.join(parts)
+    return env
+
+
+def cohere_config_signature(env):
+    sig = {
+        'FLM_MODEL_PATH': env.get('FLM_MODEL_PATH', ''),
+        'OMP_WAIT_POLICY': env.get('OMP_WAIT_POLICY', ''),
+        'OMP_PROC_BIND': env.get('OMP_PROC_BIND', ''),
+        'GOMP_SPINCOUNT': env.get('GOMP_SPINCOUNT', ''),
+    }
+    for k, v in env.items():
+        if k.startswith('COHERE_ASR_'):
+            sig[k] = v
+    return sig
+
+
+def get_idle_seconds():
+    raw = os.environ.get('NPU_TRANSCRIBE_IDLE_SECONDS')
+    if raw is None:
+        return DEFAULT_IDLE_SECONDS
+    try:
+        val = float(raw)
+        return max(0.0, val)
+    except ValueError:
+        return DEFAULT_IDLE_SECONDS
+
+
+def get_runtime_dir():
+    uid = os.getuid()
+    xdg = os.environ.get('XDG_RUNTIME_DIR')
+    if xdg and Path(xdg).is_dir():
+        rt = Path(xdg) / 'npu-transcribe'
+    else:
+        rt = Path(tempfile.gettempdir()) / f'npu-transcribe-{uid}'
+    try:
+        if rt.is_symlink():
+            return None
+        rt.mkdir(mode=0o700, parents=True, exist_ok=True)
+        st = os.lstat(rt)
+        if st.st_uid != uid or not os.path.isdir(rt) or rt.is_symlink():
+            return None
+        if (st.st_mode & 0o777) != 0o700:
+            os.chmod(rt, 0o700)
+        return rt
+    except OSError:
+        return None
+
+
+def pick_temp_dir(src_path):
+    shm = Path('/dev/shm')
+    try:
+        if shm.is_dir() and os.access(shm, os.W_OK | os.X_OK):
+            src_size = src_path.stat().st_size
+            need = max(SHM_MIN_FREE_BYTES, min(src_size * 8, 2 * 1024 * 1024 * 1024))
+            if shutil.disk_usage(shm).free >= need:
+                return str(shm)
+    except OSError:
+        pass
+    return None
+
+
+def touch_activity(rt_dir):
+    act = rt_dir / 'last_activity'
+    try:
+        act.touch(mode=0o600, exist_ok=True)
+        os.utime(act, None)
+    except OSError:
+        pass
+
+
+def verify_warm_server(rt_dir, expected_sig):
+    state_path = rt_dir / 'asr.json'
+    try:
+        st = os.lstat(state_path)
+        if st.st_uid != os.getuid() or state_path.is_symlink():
+            return None
+        state = json.loads(state_path.read_text())
+    except (OSError, ValueError):
+        return None
+    if not isinstance(state, dict) or state.get('version') != STATE_VERSION:
+        return None
+    if state.get('config_sig') != expected_sig:
+        return None
+    pid = state.get('pid')
+    port = state.get('port')
+    if not isinstance(pid, int) or not isinstance(port, int) or pid <= 1 or port <= 0:
+        return None
+    try:
+        pst = os.stat(f'/proc/{pid}')
+        if pst.st_uid != os.getuid():
+            return None
+        cmdline = Path(f'/proc/{pid}/cmdline').read_bytes().split(b'\x00')
+        if b'--asr' not in cmdline or ASR.encode() not in cmdline:
+            return None
+    except OSError:
+        return None
+    if not owns_listener(pid, port):
+        return None
+    return state
+
+
+def reclaim_idle_asr_helper():
+    rt_dir = get_runtime_dir()
+    if rt_dir is None:
+        return
+    state_path = rt_dir / 'asr.json'
+    try:
+        st = os.lstat(state_path)
+        if st.st_uid != os.getuid() or state_path.is_symlink():
+            return
+        state = json.loads(state_path.read_text())
+        sup_pid = state.get('supervisor_pid')
+        flm_pid = state.get('pid')
+        if isinstance(sup_pid, int) and sup_pid > 1:
+            os.kill(sup_pid, signal.SIGUSR1)
+            deadline = time.monotonic() + 1.5
+            while time.monotonic() < deadline:
+                if not Path(f'/proc/{flm_pid}').exists():
+                    break
+                time.sleep(0.02)
+    except (OSError, ValueError):
+        pass
+
+
+def run_asr_supervisor(rt_dir_str, idle_seconds):
+    """Bounded local supervisor that keeps one Cohere server warm until idle timeout."""
+    rt_dir = Path(rt_dir_str)
+    flm = Path.home() / '.local/bin/flm'
+    cohere_env = make_cohere_env()
+    sig_cfg = cohere_config_signature(cohere_env)
+    state_path = rt_dir / 'asr.json'
+    act_path = rt_dir / 'last_activity'
+    active_lock_path = rt_dir / 'active.lock'
+    log_path = rt_dir / 'asr.log'
+
+    stop_now = [False]
+    reclaim_if_idle = [False]
+
+    def on_term(*_):
+        stop_now[0] = True
+
+    def on_reclaim(*_):
+        reclaim_if_idle[0] = True
+
+    signal.signal(signal.SIGTERM, on_term)
+    signal.signal(signal.SIGINT, on_term)
+    signal.signal(signal.SIGHUP, on_term)
+    signal.signal(signal.SIGUSR1, on_reclaim)
+
+    active_fd = os.open(str(active_lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+    log_fd = os.open(str(log_path), os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+    port = pick_port()
+    prefetch_proc = launch_prefetch('cohere')
+    server = None
+    try:
+        server = sp.Popen(
+            [
+                str(flm), 'serve', '--asr', ASR, '--backend', 'flm',
+                '--host', '127.0.0.1', '--port', str(port),
+                '--cors', '0', '--socket', '4', '--q-len', '4',
+            ],
+            stdin=sp.DEVNULL,
+            stdout=log_fd,
+            stderr=sp.STDOUT,
+            env=cohere_env,
+            close_fds=True,
+        )
+        deadline = time.monotonic() + 60.0
+        ready = False
+        while server.poll() is None and time.monotonic() < deadline and not stop_now[0]:
+            if owns_listener(server.pid, port):
+                ready = True
+                break
+            time.sleep(POLL_INTERVAL)
+        if not ready:
+            return 1
+
+        touch_activity(rt_dir)
+        tmp_state = rt_dir / f'asr.json.tmp.{os.getpid()}'
+        payload = json.dumps({
+            'version': STATE_VERSION,
+            'pid': server.pid,
+            'supervisor_pid': os.getpid(),
+            'port': port,
+            'config_sig': sig_cfg,
+        })
+        fd_st = os.open(str(tmp_state), os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+        try:
+            os.write(fd_st, payload.encode('utf-8'))
+        finally:
+            os.close(fd_st)
+        os.replace(tmp_state, state_path)
+
+        while server.poll() is None:
+            if stop_now[0]:
+                # Wait briefly for an active client before shutting down.
+                end_w = time.monotonic() + 5.0
+                while time.monotonic() < end_w:
+                    try:
+                        fcntl.flock(active_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        break
+                    except BlockingIOError:
+                        time.sleep(0.05)
+                break
+
+            if reclaim_if_idle[0]:
+                reclaim_if_idle[0] = False
+                try:
+                    fcntl.flock(active_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    pass
+
+            try:
+                last_t = act_path.stat().st_mtime
+            except OSError:
+                last_t = time.time()
+            if time.time() - last_t >= idle_seconds:
+                try:
+                    fcntl.flock(active_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    try:
+                        last_t2 = act_path.stat().st_mtime
+                    except OSError:
+                        last_t2 = 0.0
+                    if time.time() - last_t2 >= idle_seconds:
+                        break
+                    fcntl.flock(active_fd, fcntl.LOCK_UN)
+                except BlockingIOError:
+                    touch_activity(rt_dir)
+
+            time.sleep(0.5)
+    finally:
+        try:
+            if state_path.exists():
+                cur = json.loads(state_path.read_text())
+                if cur.get('supervisor_pid') == os.getpid():
+                    state_path.unlink(missing_ok=True)
+        except (OSError, ValueError):
+            pass
+        stop_process(prefetch_proc, timeout=1)
+        stop_process(server)
+        try:
+            fcntl.flock(active_fd, fcntl.LOCK_UN)
+        except OSError:
+            pass
+        os.close(active_fd)
+        os.close(log_fd)
+    return 0
+
+
+def ensure_warm_asr_server(rt_dir, cohere_env, idle_seconds, ff_proc=None):
+    """Return verified warm Cohere server state, spawning bounded supervisor if needed."""
+    expected_sig = cohere_config_signature(cohere_env)
+    # Fast lock-free path when a verified warm server is already running.
+    state = verify_warm_server(rt_dir, expected_sig)
+    if state is not None:
+        return state
+
+    lock_fd = os.open(str(rt_dir / 'start.lock'), os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        fcntl.flock(lock_fd, fcntl.LOCK_EX)
+        state = verify_warm_server(rt_dir, expected_sig)
+        if state is not None:
+            return state
+
+        # If a different-config warm server is already running, bypass warm reuse
+        # so caller-specific env overrides run cleanly one-shot.
+        state_path = rt_dir / 'asr.json'
+        if state_path.exists():
+            try:
+                existing = json.loads(state_path.read_text())
+                ex_pid = existing.get('pid')
+                ex_port = existing.get('port')
+                if isinstance(ex_pid, int) and isinstance(ex_port, int) and owns_listener(ex_pid, ex_port):
+                    if existing.get('config_sig') != expected_sig:
+                        return None
+            except (OSError, ValueError):
+                pass
+            state_path.unlink(missing_ok=True)
+
+        sup = sp.Popen(
+            [sys.executable, os.path.abspath(__file__), '--_serve-asr', str(rt_dir), str(idle_seconds)],
+            stdin=sp.DEVNULL,
+            stdout=sp.DEVNULL,
+            stderr=sp.DEVNULL,
+            env=cohere_env,
+            close_fds=True,
+            start_new_session=True,
+        )
+        deadline = time.monotonic() + 60.0
+        while time.monotonic() < deadline:
+            state = verify_warm_server(rt_dir, expected_sig)
+            if state is not None:
+                return state
+            if sup.poll() is not None:
+                raise SystemExit('Cohere failed to start.\n' + read_log_tail(rt_dir / 'asr.log'))
+            if ff_proc is not None and ff_proc.poll() is not None and ff_proc.returncode != 0:
+                raise sp.CalledProcessError(ff_proc.returncode, ff_proc.args)
+            time.sleep(POLL_INTERVAL)
+        stop_process(sup)
+        raise SystemExit('Cohere failed to start.\n' + read_log_tail(rt_dir / 'asr.log'))
+    finally:
+        fcntl.flock(lock_fd, fcntl.LOCK_UN)
+        os.close(lock_fd)
+
+
+def post_multipart_audio(port, audio_path, fields, raise_on_conn_error=False):
+    boundary = f'npu-transcribe-{secrets.token_hex(16)}'
+    prefix = bytearray()
+    for name, value in fields:
+        prefix.extend(
+            f'--{boundary}\r\n'
+            f'Content-Disposition: form-data; name="{name}"\r\n\r\n'
+            f'{value}\r\n'.encode('utf-8')
+        )
+    prefix.extend(
+        f'--{boundary}\r\n'
+        f'Content-Disposition: form-data; name="file"; filename="speech.wav"\r\n'
+        f'Content-Type: audio/wav\r\n\r\n'.encode('utf-8')
+    )
+    suffix = f'\r\n--{boundary}--\r\n'.encode('utf-8')
+    file_size = audio_path.stat().st_size
+    total_len = len(prefix) + file_size + len(suffix)
+
+    conn = http.client.HTTPConnection('127.0.0.1', port, timeout=None)
+    try:
+        conn.putrequest('POST', '/v1/audio/transcriptions')
+        conn.putheader('Content-Type', f'multipart/form-data; boundary={boundary}')
+        conn.putheader('Content-Length', str(total_len))
+        conn.endheaders()
+        conn.send(prefix)
+        with audio_path.open('rb') as fp:
+            while True:
+                chunk = fp.read(CHUNK_BYTES)
+                if not chunk:
+                    break
+                conn.send(chunk)
+        conn.send(suffix)
+        resp = conn.getresponse()
+        body = resp.read()
+    except (OSError, http.client.HTTPException) as exc:
+        if raise_on_conn_error:
+            raise
+        raise SystemExit(f'Request to local FastFlowLM failed: {exc}')
+    finally:
+        conn.close()
+    if resp.status >= 400:
+        sys.stderr.buffer.write(body + b'\n')
+        raise SystemExit(22)
+    return body.strip()
+
+
+def post_chat_json(port, payload):
+    body = json.dumps(payload).encode('utf-8')
+    conn = http.client.HTTPConnection('127.0.0.1', port, timeout=None)
+    try:
+        conn.request(
+            'POST',
+            '/v1/chat/completions',
+            body=body,
+            headers={
+                'Content-Type': 'application/json',
+                'Content-Length': str(len(body)),
+            },
+        )
+        resp = conn.getresponse()
+        raw = resp.read()
+    except (OSError, http.client.HTTPException) as exc:
+        raise SystemExit(f'Request to local FastFlowLM failed: {exc}')
+    finally:
+        conn.close()
+    if resp.status >= 400:
+        sys.stderr.buffer.write(raw + b'\n')
+        raise SystemExit(22)
+    return raw.strip()
+
+
+def start_ffmpeg(src, audio_dst):
+    return sp.Popen(
+        [
+            '/usr/bin/ffmpeg', '-nostdin', '-v', 'error', '-threads', '4',
+            '-vn', '-sn', '-dn',
+            '-protocol_whitelist', 'file,pipe', '-i', str(src),
+            '-map', '0:a:0', '-ar', '16000', '-ac', '1',
+            '-c:a', 'pcm_s16le', str(audio_dst),
+        ],
+        stdin=sp.DEVNULL,
+    )
+
+
+def transcribe_oneshot(flm, audio, ff, fields, cohere_env):
+    with tempfile.TemporaryFile() as log:
+        port = pick_port()
+        prefetch_proc = launch_prefetch('cohere')
+        server = None
+        try:
+            server = sp.Popen(
+                [
+                    str(flm), 'serve', '--asr', ASR, '--backend', 'flm',
+                    '--host', '127.0.0.1', '--port', str(port),
+                    '--cors', '0', '--socket', '2', '--q-len', '2',
+                ],
+                stdin=sp.DEVNULL,
+                stdout=log,
+                stderr=sp.STDOUT,
+                env=cohere_env,
+            )
+            if ff is not None:
+                while ff.poll() is None:
+                    if server.poll() is not None:
+                        stop_process(ff)
+                        raise SystemExit('Cohere failed to start.\n' + read_log_tail(log))
+                    time.sleep(POLL_INTERVAL)
+                if ff.returncode != 0:
+                    raise sp.CalledProcessError(ff.returncode, ff.args)
+            wait_for_listener(server, port, log, 'Cohere')
+            return post_multipart_audio(port, audio, fields)
+        finally:
+            stop_process(prefetch_proc, timeout=1)
+            stop_process(server)
+
+
+def transcribe(flm, src, fmt, language):
+    cohere_env = make_cohere_env()
+    direct_wav = is_ready_wav(src)
+    fields = [('model', ASR), ('response_format', fmt)]
+    if language:
+        fields.append(('language', language))
+
+    idle_seconds = get_idle_seconds()
+    rt_dir = get_runtime_dir() if idle_seconds > 0 else None
+    tmp_base = None if direct_wav else pick_temp_dir(src)
+
+    with tempfile.TemporaryDirectory(prefix='npu-transcribe-', dir=tmp_base) as tmp:
+        audio = src if direct_wav else Path(tmp) / 'speech.wav'
+        ff = None if direct_wav else start_ffmpeg(src, audio)
+        try:
+            if rt_dir is not None:
+                state = ensure_warm_asr_server(rt_dir, cohere_env, idle_seconds, ff_proc=ff)
+                if state is not None:
+                    if ff is not None:
+                        rc = ff.wait()
+                        if rc != 0:
+                            raise sp.CalledProcessError(rc, ff.args)
+                    active_fd = os.open(str(rt_dir / 'active.lock'), os.O_CREAT | os.O_RDWR, 0o600)
+                    try:
+                        fcntl.flock(active_fd, fcntl.LOCK_SH)
+                        touch_activity(rt_dir)
+                        if owns_listener(state['pid'], state['port']):
+                            try:
+                                result = post_multipart_audio(
+                                    state['port'], audio, fields, raise_on_conn_error=True
+                                )
+                                touch_activity(rt_dir)
+                                return result
+                            except (OSError, http.client.HTTPException):
+                                # Warm server exited or reset; fall back cleanly to one-shot.
+                                pass
+                    finally:
+                        try:
+                            fcntl.flock(active_fd, fcntl.LOCK_UN)
+                        except OSError:
+                            pass
+                        os.close(active_fd)
+            return transcribe_oneshot(flm, audio, ff, fields, cohere_env)
+        finally:
+            stop_process(ff)
+
+
+def start_gemma_server(flm, log):
+    ctx_len = os.environ.get('FLM_GEMMA_CONTEXT') or '32768'
+    port = pick_port()
+    gemma_env = make_gemma_env()
+    prefetch_proc = launch_prefetch('gemma')
+    server = sp.Popen(
+        [
+            str(flm), 'serve', CHAT, '--ctx-len', ctx_len, '--backend', 'flm',
+            '--host', '127.0.0.1', '--port', str(port),
+            '--cors', '0', '--prefix-slots', '0', '--socket', '2', '--q-len', '2',
+        ],
+        stdin=sp.DEVNULL,
+        stdout=log,
+        stderr=sp.STDOUT,
+        env=gemma_env,
+    )
+    return server, port, prefetch_proc
+
+
+def query_gemma_server(server, port, log, transcript, question):
+    wait_for_listener(server, port, log, 'Gemma')
+    if server.poll() is not None or not owns_listener(server.pid, port):
+        raise SystemExit('FastFlowLM stopped before the chat request.')
+    prompt = (
+        'Answer using the following transcript as source material.\n\n'
+        f'Transcript:\n{transcript}\n\nQuestion: {question}'
+    )
+    payload = {
+        'model': CHAT,
+        'messages': [{'role': 'user', 'content': prompt}],
+        'stream': False,
+        'think': False,
+        'temperature': 0.1,
+        'max_tokens': 1024,
+    }
+    answer = post_chat_json(port, payload)
+    return json.loads(answer)['choices'][0]['message']['content'].strip().encode('utf-8')
+
+
+def ask_gemma(flm, transcript, question):
+    with tempfile.TemporaryFile() as log:
+        server = None
+        prefetch_proc = None
+        try:
+            server, port, prefetch_proc = start_gemma_server(flm, log)
+            return query_gemma_server(server, port, log, transcript, question)
+        finally:
+            stop_process(prefetch_proc, timeout=1)
+            stop_process(server)
+
+
+def transcribe_and_ask(flm, src, language, question):
+    allow_parallel = os.environ.get('NPU_TRANSCRIBE_PARALLEL_ASK', '1') != '0'
+    if allow_parallel and mem_available_mib() >= PARALLEL_ASK_MIN_MEM_MIB:
+        # Overlap Gemma startup/load with Cohere transcription when RAM headroom is ample.
+        with tempfile.TemporaryFile() as gemma_log:
+            gemma_server = None
+            gemma_prefetch = None
+            try:
+                gemma_server, gemma_port, gemma_prefetch = start_gemma_server(flm, gemma_log)
+                raw_json = transcribe(flm, src, 'json', language)
+                transcript = json.loads(raw_json)['text'].strip()
+                if not transcript:
+                    raise SystemExit('No speech detected.')
+                return query_gemma_server(gemma_server, gemma_port, gemma_log, transcript, question)
+            finally:
+                stop_process(gemma_prefetch, timeout=1)
+                stop_process(gemma_server)
+
+    # Low-memory sequential fallback: transcribe first, reclaim idle Cohere helper, then start Gemma.
+    raw_json = transcribe(flm, src, 'json', language)
+    transcript = json.loads(raw_json)['text'].strip()
+    if not transcript:
+        raise SystemExit('No speech detected.')
+    reclaim_idle_asr_helper()
+    return ask_gemma(flm, transcript, question)
+
+
+def main():
+    if len(sys.argv) == 4 and sys.argv[1] == '--_serve-asr':
+        sys.exit(run_asr_supervisor(sys.argv[2], float(sys.argv[3])))
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('file', type=Path, help='local audio or video file')
+    parser.add_argument(
+        '-l', '--language', type=str.lower,
+        choices='ar de el en es fr it ja ko nl pl pt vi zh'.split(),
+        help='language code (default: automatic detection)',
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        '-f', '--format', choices=['text', 'srt', 'vtt', 'json', 'verbose_json'],
+        default='text', help='output format (default: text)',
+    )
+    mode.add_argument(
+        '--ask', metavar='QUESTION',
+        help='ask local Gemma about the transcript and print its answer',
+    )
+    args = parser.parse_args()
+    if not args.file.is_file():
+        parser.error(f'no such file: {args.file}')
+    if args.ask is not None and not args.ask.strip():
+        parser.error('supply a question after --ask')
+
+    flm = Path.home() / '.local/bin/flm'
+    src = args.file.resolve()
+
+    if args.ask:
+        output = transcribe_and_ask(flm, src, args.language, args.ask)
+    else:
+        output = transcribe(flm, src, args.format, args.language)
+
+    sys.stdout.buffer.write(output + b'\n')
+    sys.stdout.buffer.flush()
+
+
+def stop(*_):
+    raise KeyboardInterrupt
+
+
+if __name__ == '__main__':
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGHUP, stop)
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except sp.CalledProcessError as exc:
+        sys.exit(exc.returncode)
