@@ -1,0 +1,18 @@
+[Unit]
+Description=Copilot key for local Ryzen NPU tools
+StartLimitIntervalSec=30s
+StartLimitBurst=3
+
+[Service]
+Type=notify
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=-%E/npu-copilot/environment
+ExecStartPre=/usr/bin/python3 "%h/.local/opt/npu-copilot/dispatcher.py" --check-display
+ExecStartPre=/usr/bin/python3 "%h/.local/opt/npu-copilot/manage.py" take-binding
+ExecStart="%h/.local/bin/npu-copilot"
+ExecStopPost=/usr/bin/python3 "%h/.local/opt/npu-copilot/manage.py" restore-binding
+KillMode=mixed
+Restart=on-failure
+RestartSec=2s
+TimeoutStartSec=12s
+TimeoutStopSec=8s

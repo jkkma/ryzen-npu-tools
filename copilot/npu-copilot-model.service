@@ -1,0 +1,17 @@
+[Unit]
+Description=Resume Gemma 4 12B for Copilot on an unmetered connection
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -IB "%h/.local/opt/npu-copilot/defer_model.py" run
+TimeoutStartSec=8h
+TimeoutStopSec=5s
+KillMode=control-group
+Nice=10
+IOSchedulingClass=idle
+CPUQuota=60%
+MemoryHigh=256M
+MemoryMax=512M
+MemorySwapMax=0
+NoNewPrivileges=yes
+UMask=0077

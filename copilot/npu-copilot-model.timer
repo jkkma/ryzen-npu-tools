@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for an unmetered connection until Gemma 4 12B is verified
+
+[Timer]
+OnActiveSec=30s
+OnUnitInactiveSec=10min
+AccuracySec=20s
+
+[Install]
+WantedBy=timers.target

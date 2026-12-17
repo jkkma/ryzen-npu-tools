@@ -2,9 +2,9 @@
 
 # Ryzen NPU Tools
 
-**Transcribe meetings and ask questions about recordings or screenshots from the Linux terminal.** Both tools run on the neural processing unit (NPU) built into AMD Ryzen AI processors. Once the models are installed, you can work offline.
+**Transcribe recordings, ask questions about screenshots and put the Copilot key to work on Linux.** The terminal tools and optional Cinnamon shortcuts run inference on the neural processing unit (NPU) built into AMD Ryzen AI processors. Once the models are installed, you can work offline.
 
-[Benchmarks](#benchmarks) · [Engineering decisions](#engineering-decisions) · [Chat](#chat) · [Transcription](#transcribe) · [Setup](#requirements) · [Verification](#check-the-installation)
+[Copilot key](#copilot-key-on-cinnamon) · [Benchmarks](#benchmarks) · [Engineering decisions](#engineering-decisions) · [Chat](#chat) · [Transcription](#transcribe) · [Setup](#requirements) · [Verification](#check-the-installation)
 
 ```console
 $ npu-transcribe meeting.m4a
@@ -16,6 +16,23 @@ Friday at 10 in the morning
 
 - **[`npu-transcribe`](#transcribe)** turns speech into text, subtitles or JSON with Cohere Transcribe 2 Nano. Add [`--ask`](#ask-a-question-about-a-recording) to have Gemma read the transcript and print just the answer.
 - **[`npu-gemma`](#chat)** lets you chat with Gemma 4 E4B about screenshots, text files and audio clips. Attach a file once, then ask follow-up questions in the same session.
+
+## Copilot key on Cinnamon
+
+Double-tap **Copilot** and drag over an error message to get an explanation without leaving the app. The other gestures let you copy text, translate a selection or dictate into a text field.
+
+| Gesture | What happens |
+| --- | --- |
+| **Tap** | Drag over text in an image, PDF or window. [NPU OCR](https://github.com/jkkma/npu-ocr) copies the recognized text to the clipboard. |
+| **Double-tap** | Drag over a chart, code snippet or error. Gemma explains the selection in a window with a **Copy** button. |
+| **Hold** | Wait for the recording notification, speak, then release. Cohere transcribes your speech and pastes it into the focused app. |
+| **Shift + Copilot** | Hold Shift for at least 120 ms before tapping Copilot, then drag to translate between English and Spanish. **Ctrl + Copilot** works too. |
+
+Press **Esc** to cancel a selection. Explanations and translations leave the clipboard unchanged until you choose **Copy**.
+
+**Keep dictation under 60 seconds.** Longer recordings are discarded. Each transcript goes to the clipboard. If you switch windows or dictate into a terminal, paste it manually.
+
+[Enable the Copilot key](#enable-the-copilot-key) on Linux Mint Cinnamon with X11.
 
 ## Benchmarks
 
@@ -56,6 +73,7 @@ time npu-transcribe interview.wav
 - **Conversation memory.** The native chat in FastFlowLM 1.0.16 could lose earlier messages. The [Python chat client](lib/gemma_chat.py) sends the conversation with each request and adds a turn to history only after the streamed reply finishes. [Regression tests](tests/test_gemma_chat.py) check that cancellation and context errors leave earlier turns intact.
 - **Concurrent requests.** The [transcription supervisor](npu-transcribe) uses Linux file locks to share one Cohere process and prevent shutdown during active requests. For `--ask`, the CLI loads Gemma while Cohere transcribes if at least 9,500 MiB of memory is available. Otherwise it runs the steps in sequence.
 - **Model startup.** The [optional C11 helper](lib/npu-prefetch.c) reads tensor offsets from model headers and samples the Linux page cache with `mincore()`. Worker threads fetch selected weights from disk while FastFlowLM initializes the NPU.
+- **Copilot key handling.** The [dispatcher](copilot/dispatcher.py) waits 280 ms after a tap for a second press and starts dictation after a 320 ms hold. Cinnamon can intercept the Super key before the rest of the Copilot chord arrives. The [X11 handler](copilot/x11.py) checks the F23 key state when the modifiers appear so the first press still counts.
 
 ## Chat
 
@@ -242,6 +260,54 @@ cc -std=c11 -O2 -pthread lib/npu-prefetch.c -o npu-prefetch
 install -m 755 npu-prefetch "$HOME/.local/opt/fastflowlm/"
 ```
 
+### Enable the Copilot key
+
+This optional integration targets **Cinnamon on X11**. The tested laptop sends Super + Shift + F23 when you press Copilot. Cinnamon names that shortcut `<Super><Shift>XF86TouchpadOff`. Key mappings vary by laptop.
+
+1. Install [both command-line tools](#install) and [download Gemma 4 E4B and Cohere](#5-download-the-models).
+2. Follow the [NPU OCR installation guide](https://github.com/jkkma/npu-ocr#installation) to install MiniCPM-OCR and register the default Cinnamon shortcut with `./install.sh --shortcut` in the NPU OCR checkout. Confirm that a single tap opens the text selector.
+3. From this repository's root, run the following commands in your Cinnamon session.
+
+```sh
+sudo apt install python3-xlib pulseaudio-utils
+/usr/bin/python3 copilot/manage.py install
+systemctl --user is-active npu-copilot.service
+```
+
+The [installer](copilot/manage.py) saves the original OCR shortcut, installs the app in `~/.local/opt/npu-copilot` and starts the user service now and at login. Double-tap Copilot to check the installation. The banner should read **Drag to explain**. Press **Esc** to dismiss it.
+
+<details>
+<summary>Change the language or enable Gemma 4 12B</summary>
+
+Explanations default to English. Gemma translates Spanish into English and other languages into Spanish. To override either behavior, put the corresponding line in `~/.config/npu-copilot/environment` and run `systemctl --user restart npu-copilot.service`.
+
+```ini
+NPU_COPILOT_EXPLANATION_LANGUAGE=Spanish
+NPU_COPILOT_TRANSLATION_LANGUAGE=English
+```
+
+Gemma 4 E4B needs at least 6 GiB of available memory for screen actions. The optional 12B downloader requires NetworkManager, `gir1.2-nm-1.0` and the FastFlowLM catalog at `~/.local/opt/fastflowlm/current/share/flm/model_info.json`. Check that path before opting in. The standard package installation may place the catalog elsewhere.
+
+```sh
+/usr/bin/python3 copilot/manage.py install --defer-12b
+/usr/bin/python3 ~/.local/opt/npu-copilot/defer_model.py status
+```
+
+The timer checks every ten minutes for an unmetered Wi-Fi or Ethernet connection. It pauses the 9.4 GB download if the route changes and disables itself after file verification. Screen actions prefer the verified 12B model when at least 11.5 GiB of memory is available. Otherwise they use E4B. The 12B threshold is an estimate.
+
+To cancel a pending download, run `systemctl --user disable --now npu-copilot-model.timer` followed by `systemctl --user stop npu-copilot-model.service`.
+
+</details>
+
+<details>
+<summary>Restore the original OCR shortcut</summary>
+
+Run `systemctl --user stop npu-copilot.service` to restore the original shortcut for this session. To re-enable all four gestures, run `systemctl --user start npu-copilot.service`.
+
+To remove the integration and its download timer, run `/usr/bin/python3 ~/.local/opt/npu-copilot/manage.py uninstall`. The OCR app and downloaded models stay installed.
+
+</details>
+
 ## Configuration
 
 | Environment variable | Default | Effect |
@@ -265,8 +331,11 @@ To confirm hardware activity, leave an interactive `npu-gemma` session open. Run
 
 Run `python3 tests/test_gemma_chat.py` from the repository with `pexpect` installed to check recall, clearing, cancellation and piped input. The tests use temporary chat data and your existing models.
 
+Run the Copilot tests with `/usr/bin/python3 -m unittest discover -s tests -p 'test_copilot*.py'`. Install `xvfb` to exercise the keyboard and clipboard tests on an isolated display.
+
 ## Troubleshooting
 
+- **Every gesture opens OCR.** Check `systemctl --user status npu-copilot.service`. Run `systemctl --user restart npu-copilot.service` to refresh Cinnamon's shortcut list, then double-tap within 280 ms. If the problem persists, check `journalctl --user -u npu-copilot.service -b`.
 - **No accelerator device.** Check `lspci -nnk | grep -i -B2 -A1 amdxdna` and `sudo journalctl -k -b | grep -Ei 'amdxdna|amdnpu|iommu'`. Confirm that the updated kernel booted, the NPU is enabled and `/proc/cmdline` does not contain `amd_iommu=off`. On a kernel using the backport, check `dkms status` and matching kernel headers.
 - **Firmware below 1.1.0.0.** Check `apt policy linux-firmware amdxdna-dkms` and `dpkg -L amdxdna-dkms | grep npu_7.sbin`. Run `sudo apt update` followed by `sudo apt install --only-upgrade linux-firmware amdxdna-dkms`. If the correct firmware is installed but the old version still loads, run `sudo update-initramfs -u`, reboot and recheck the live version. Avoid renaming firmware files or borrowing one from a different NPU.
 - **Validation passes but inference reports no device.** `flm validate` checks the kernel device. Inference also needs XRT. Check `xrt-smi examine` and `apt policy libxrt2 libxrt-npu2 libxrt-utils`. Use matching versions from the Noble PPA and repeat the access check as your regular user.
