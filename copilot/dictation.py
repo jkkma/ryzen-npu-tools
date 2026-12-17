@@ -1,10 +1,11 @@
 #!/usr/bin/python3
-"""Capture push-to-talk audio and paste a local transcript in the X11 session."""
+"""Transcribe microphone or playback audio locally in the X11 session."""
 
 import array
 import json
 import os
 from pathlib import Path
+import re
 import resource
 import select
 import selectors
@@ -26,7 +27,6 @@ TRANSCRIBE = Path.home() / ".local/bin/npu-transcribe"
 RECORDER = [
     "/usr/bin/parec", "--raw", "--format=s16le", "--rate=16000", "--channels=1",
     "--latency-msec=30", "--process-time-msec=10",
-    "--client-name=Copilot Dictation", "--stream-name=Microphone dictation",
 ]
 
 
@@ -34,10 +34,11 @@ class DictationError(Exception):
     pass
 
 
-def notify(message):
+def notify(message, *, playback=False):
+    app = "Copilot Playback" if playback else "Copilot Dictation"
     try:
         return subprocess.Popen(
-            ["/usr/bin/notify-send", "-a", "Copilot Dictation", "-e", "-t", "2400", message],
+            ["/usr/bin/notify-send", "-a", app, "-e", "-t", "2400", message],
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
     except OSError:
@@ -65,7 +66,36 @@ def microphone_recorder():
         raise DictationError("No default microphone is available")
     if name.endswith(".monitor"):
         raise DictationError("Select a microphone in Sound Settings to start dictation")
-    return [*RECORDER, "--device", name]
+    return [*RECORDER, "--client-name=Copilot Dictation", "--stream-name=Microphone dictation",
+            "--device", name]
+
+
+def playback_recorder():
+    try:
+        result = subprocess.run(
+            ["/usr/bin/pactl", "--format=json", "info"],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            text=True, timeout=2, check=True,
+        )
+        info = json.loads(result.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        raise DictationError("Could not find the current audio output") from exc
+    if not isinstance(info, dict):
+        raise DictationError("Could not find the current audio output")
+    server = info.get("server_name")
+    # PipeWire reports this protocol value independently of the session locale.
+    # Native PulseAudio can move a parec stream to the microphone on disconnect.
+    if not isinstance(server, str) or not server.startswith("PulseAudio (on PipeWire "):
+        raise DictationError("Playback transcription requires PipeWire audio")
+    sink = info.get("default_sink_name")
+    # PipeWire can interpret a source name beginning with a number as an ID.
+    if not isinstance(sink, str) or not re.fullmatch(r"[A-Za-z_.][A-Za-z0-9_.-]*", sink):
+        raise DictationError("No default audio output is available")
+    return [
+        *RECORDER, "--client-name=Copilot Playback", "--stream-name=Playback transcription",
+        "--property=stream.capture.sink=true", "--property=node.dont-reconnect=true",
+        "--property=node.dont-fallback=true", "--device", f"{sink}.monitor",
+    ]
 
 
 def read_controls(fd, pending):
@@ -78,10 +108,10 @@ def read_controls(fd, pending):
     return "stop" if pending.split(b"\n", 1)[0] == b"stop" else "cancel"
 
 
-def capture_audio(control):
+def capture_audio(control, *, playback=False):
     audio = bytearray()
     pending = bytearray()
-    command = microphone_recorder()
+    command = playback_recorder() if playback else microphone_recorder()
     if select.select([control], [], [], 0)[0]:
         action = read_controls(control, pending)
         if action is not None:
@@ -95,7 +125,8 @@ def capture_audio(control):
             selector.register(control, selectors.EVENT_READ)
             selector.register(recorder.stdout, selectors.EVENT_READ)
             os.set_blocking(recorder.stdout.fileno(), False)
-            notification = notify("Recording while you hold Copilot")
+            message = "Recording system playback" if playback else "Recording while you hold Copilot"
+            notification = notify(message, playback=playback)
             while time.monotonic() < deadline:
                 events = selector.select(max(0, deadline - time.monotonic()))
                 stop = False
@@ -111,14 +142,16 @@ def capture_audio(control):
                     except BlockingIOError:
                         chunk = None
                     if chunk == b"":
-                        raise DictationError("Microphone recording stopped unexpectedly")
+                        source = "Playback" if playback else "Microphone"
+                        raise DictationError(f"{source} recording stopped unexpectedly")
                     if chunk:
                         audio.extend(chunk)
                     if len(audio) > MAX_SECONDS * RATE * 2:
                         break
                 if stop:
                     return audio
-            raise DictationError("Dictation reached the one-minute limit")
+            mode = "Playback transcription" if playback else "Dictation"
+            raise DictationError(f"{mode} reached the one-minute limit")
         finally:
             stop_process(recorder)
             if notification is not None:
@@ -234,7 +267,7 @@ def guarded_paste(display, target, owner, selection):
         display.sync()
 
 
-def clipboard_worker():
+def clipboard_worker(*, playback=False):
     import gi
     from Xlib.display import Display
 
@@ -256,12 +289,13 @@ def clipboard_worker():
     display = Display()
     try:
         selection = display.intern_atom("CLIPBOARD")
-        pasted = guarded_paste(display, target, owner_id, selection)
+        pasted = not playback and guarded_paste(display, target, owner_id, selection)
         # Acknowledge delivery before waiting to serve copy/paste requests.
         sys.stdout.write("1")
         sys.stdout.close()
         if not pasted:
-            notify("Dictation copied to the clipboard")
+            copied = "Playback transcript" if playback else "Dictation"
+            notify(f"{copied} copied to the clipboard", playback=playback)
         if gdk_display.supports_clipboard_persistence():
             clipboard.store()
         loop = GLib.MainLoop()
@@ -277,11 +311,14 @@ def clipboard_worker():
         display.close()
 
 
-def deliver(target, transcript):
+def deliver(target, transcript, *, playback=False):
     # The selection owner may need to outlive the keyboard action when X11
     # has no clipboard manager. Detach it and wait only for its acknowledgement.
+    command = [sys.executable, os.path.abspath(__file__), "--clipboard"]
+    if playback:
+        command.append("--playback")
     worker = subprocess.Popen(
-        [sys.executable, os.path.abspath(__file__), "--clipboard"],
+        command,
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         start_new_session=True,
     )
@@ -291,33 +328,34 @@ def deliver(target, transcript):
         with worker.stdout, selectors.DefaultSelector() as selector:
             selector.register(worker.stdout, selectors.EVENT_READ)
             if not selector.select(8) or worker.stdout.read(1) != b"1":
-                raise DictationError("Could not copy the dictation to the clipboard")
+                copied = "playback transcript" if playback else "dictation"
+                raise DictationError(f"Could not copy the {copied} to the clipboard")
     except BaseException:
         stop_process(worker)
         raise
 
 
-def dictation(control):
+def dictation(control, *, playback=False):
     from Xlib.display import Display
 
     if not os.access(TRANSCRIBE, os.X_OK):
         raise DictationError("The local npu-transcribe launcher is missing")
-    display = Display()
-    try:
-        target = focus_snapshot(display)
-    finally:
-        display.close()
-    audio = capture_audio(control)
+    target = None
+    if not playback:
+        display = Display()
+        try:
+            target = focus_snapshot(display)
+        finally:
+            display.close()
+    audio = capture_audio(control, playback=playback)
     if audio is None:
         return
-    if not has_audio_activity(audio):
-        notify("No speech detected")
-        return
-    transcript = transcribe(audio)
+    transcript = transcribe(audio) if has_audio_activity(audio) else ""
     if any(char.isalnum() for char in transcript):
-        deliver(target, transcript)
+        deliver(target, transcript, playback=playback)
     else:
-        notify("No speech detected")
+        message = "No speech detected in system playback" if playback else "No speech detected"
+        notify(message, playback=playback)
 
 
 def interrupted(*_):
@@ -330,16 +368,22 @@ def main():
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     signal.signal(signal.SIGTERM, interrupted)
     signal.signal(signal.SIGHUP, interrupted)
-    clipboard = sys.argv[1:] == ["--clipboard"]
+    arguments = sys.argv[1:]
+    if arguments not in ([], ["--playback"], ["--clipboard"], ["--clipboard", "--playback"]):
+        print(f"Usage: {sys.argv[0]} [--playback]", file=sys.stderr)
+        return 2
+    clipboard = "--clipboard" in arguments
+    playback = "--playback" in arguments
     try:
         if clipboard:
-            clipboard_worker()
+            clipboard_worker(playback=playback)
         else:
-            dictation(sys.stdin.fileno())
+            dictation(sys.stdin.fileno(), playback=playback)
     except (DictationError, error.DisplayError, error.ConnectionClosedError, error.XError,
             OSError, subprocess.TimeoutExpired) as exc:
         if not clipboard:
-            notify(str(exc) if isinstance(exc, DictationError) else "Dictation failed")
+            failed = "Playback transcription failed" if playback else "Dictation failed"
+            notify(str(exc) if isinstance(exc, DictationError) else failed, playback=playback)
         return 1
     except KeyboardInterrupt:
         return 130

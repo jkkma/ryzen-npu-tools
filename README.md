@@ -19,18 +19,21 @@ Friday at 10 in the morning
 
 ## Copilot key on Cinnamon
 
-Double-tap **Copilot** and drag over an error message to get an explanation without leaving the app. The other gestures let you copy text, translate a selection or dictate into a text field.
+Triple-tap **Copilot** and drag over an error message to get an explanation without leaving the app. The other gestures let you copy text, translate a selection, dictate into a text field or transcribe whatever is playing on your computer.
 
 | Gesture | What happens |
 | --- | --- |
 | **Tap** | Drag over text in an image, PDF or window. [NPU OCR](https://github.com/jkkma/npu-ocr) copies the recognized text to the clipboard. |
-| **Double-tap** | Drag over a chart, code snippet or error. Gemma explains the selection in a window with a **Copy** button. |
-| **Hold** | Wait for the recording notification, speak, then release. Cohere transcribes your speech and pastes it into the focused app. |
-| **Shift + Copilot** | Hold Shift for at least 120 ms before tapping Copilot, then drag to translate between English and Spanish. **Ctrl + Copilot** works too. |
+| **Double-tap** | Drag over text to translate between English and Spanish. |
+| **Triple-tap** | Drag over a chart, code snippet or error. Gemma explains the selection in a window with a **Copy** button. |
+| **Hold** | Wait for the recording notification, speak into the microphone, then release. Cohere transcribes your speech locally, copies it to the clipboard and pastes it into the focused app when safe. |
+| **Ctrl + hold** | Hold Ctrl, then hold Copilot to record the default audio output. On release, Cohere transcribes it locally and copies the text to the clipboard for manual pasting. |
 
 Press **Esc** to cancel a selection. Explanations and translations leave the clipboard unchanged until you choose **Copy**.
 
-**Keep dictation under 60 seconds.** Longer recordings are discarded. Each transcript goes to the clipboard. If you switch windows or dictate into a terminal, paste it manually.
+**Keep recordings under 60 seconds.** Recordings that reach the limit are discarded. If you switch windows or dictate into a terminal, paste the transcript manually.
+
+Playback capture requires PipeWire's PulseAudio compatibility service (`pipewire-pulse`). It uses the default output monitor to record the combined audio of apps playing through that output.
 
 [Enable the Copilot key](#enable-the-copilot-key) on Linux Mint Cinnamon with X11.
 
@@ -73,7 +76,7 @@ time npu-transcribe interview.wav
 - **Conversation memory.** The native chat in FastFlowLM 1.0.16 could lose earlier messages. The [Python chat client](lib/gemma_chat.py) sends the conversation with each request and adds a turn to history only after the streamed reply finishes. [Regression tests](tests/test_gemma_chat.py) check that cancellation and context errors leave earlier turns intact.
 - **Concurrent requests.** The [transcription supervisor](npu-transcribe) uses Linux file locks to share one Cohere process and prevent shutdown during active requests. For `--ask`, the CLI loads Gemma while Cohere transcribes if at least 9,500 MiB of memory is available. Otherwise it runs the steps in sequence.
 - **Model startup.** The [optional C11 helper](lib/npu-prefetch.c) reads tensor offsets from model headers and samples the Linux page cache with `mincore()`. Worker threads fetch selected weights from disk while FastFlowLM initializes the NPU.
-- **Copilot key handling.** The [dispatcher](copilot/dispatcher.py) waits 280 ms after a tap for a second press and starts dictation after a 320 ms hold. Cinnamon can intercept the Super key before the rest of the Copilot chord arrives. The [X11 handler](copilot/x11.py) checks the F23 key state when the modifiers appear so the first press still counts.
+- **Copilot key handling.** The [dispatcher](copilot/dispatcher.py) waits 280 ms after the first and second taps for another press. Recording starts after a 320 ms hold. Cinnamon can intercept the Super key before the rest of the Copilot chord arrives. The [X11 handler](copilot/x11.py) checks the F23 key state when the modifiers appear so the first press still counts.
 
 ## Chat
 
@@ -274,7 +277,7 @@ sudo apt install python3-xlib pulseaudio-utils
 systemctl --user is-active npu-copilot.service
 ```
 
-The [installer](copilot/manage.py) saves the original OCR shortcut, installs the app in `~/.local/opt/npu-copilot` and starts the user service now and at login. Double-tap Copilot to check the installation. The banner should read **Drag to explain**. Press **Esc** to dismiss it.
+The [installer](copilot/manage.py) saves the original OCR shortcut, installs the app in `~/.local/opt/npu-copilot` and starts the user service now and at login. Double-tap Copilot to check the installation. The banner should read **Drag to translate**. Press **Esc** to dismiss it.
 
 <details>
 <summary>Change the language or enable Gemma 4 12B</summary>

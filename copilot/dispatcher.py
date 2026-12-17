@@ -22,18 +22,19 @@ HOLD_DELAY = 0.32
 SHIFT_LEAD_MS = 120
 CHORD_WINDOW = 0.15
 CHORD_POLL = 0.01
+RECORDING_ACTIONS = {"dictate", "playback"}
 
 
 class Gestures:
-    def __init__(self, run_action, end_dictation):
+    def __init__(self, run_action, end_recording):
         self.run_action = run_action
-        self.end_dictation = end_dictation
+        self.end_recording = end_recording
+        self.tap_count = 0
         self.tap_deadline = None
         self.hold_deadline = None
         self.pressed = False
         self.hold_started = False
-        self.second_tap = False
-        self.translate = False
+        self.hold_action = None
         self.shift_since = None
 
     def modifier_state(self, shift_down, timestamp):
@@ -47,15 +48,19 @@ class Gestures:
             return
         self.advance(now)
         self.pressed = True
-        self.second_tap = self.tap_deadline is not None
         self.tap_deadline = None
         shift_held = (
             self.shift_since is not None
             and bool(modifiers & X.ShiftMask)
             and SHIFT_LEAD_MS <= (timestamp - self.shift_since) % (1 << 32) < (1 << 31)
         )
-        self.translate = bool(modifiers & X.ControlMask) or shift_held
-        if not self.translate:
+        control_held = bool(modifiers & X.ControlMask)
+        if control_held or shift_held:
+            self.tap_count = 0
+        if shift_held:
+            self.hold_action = None
+        else:
+            self.hold_action = "playback" if control_held else "dictate"
             self.hold_deadline = now + HOLD_DELAY
 
     def release(self, now):
@@ -65,22 +70,26 @@ class Gestures:
         self.hold_deadline = None
         if self.hold_started:
             self.hold_started = False
-            self.end_dictation("stop")
-        elif self.translate:
-            self.run_action("translate")
-        elif self.second_tap:
-            self.run_action("explain")
-        else:
-            self.tap_deadline = now + TAP_WINDOW
+            self.end_recording("stop")
+        elif self.hold_action == "dictate":
+            self.tap_count += 1
+            if self.tap_count == 3:
+                self.tap_count = 0
+                self.run_action("explain")
+            else:
+                self.tap_deadline = now + TAP_WINDOW
 
     def advance(self, now):
         if self.hold_deadline is not None and now >= self.hold_deadline:
             self.hold_deadline = None
+            self.tap_count = 0
             self.hold_started = True
-            self.run_action("dictate")
+            self.run_action(self.hold_action)
         if self.tap_deadline is not None and now >= self.tap_deadline:
             self.tap_deadline = None
-            self.run_action("ocr")
+            action = "ocr" if self.tap_count == 1 else "translate"
+            self.tap_count = 0
+            self.run_action(action)
 
     def next_deadline(self):
         return self.hold_deadline if self.pressed else self.tap_deadline
@@ -100,21 +109,23 @@ class Actions:
             return
         if action == "ocr":
             command = [Path.home() / ".local/bin/npu-ocr"]
-        elif action == "dictate":
+        elif action in RECORDING_ACTIONS:
             command = [sys.executable, APP / "dictation.py"]
+            if action == "playback":
+                command.append("--playback")
         else:
             command = [sys.executable, APP / "screen.py", action]
         try:
             self.process = subprocess.Popen(
                 command,
-                stdin=subprocess.PIPE if action == "dictate" else subprocess.DEVNULL,
+                stdin=subprocess.PIPE if action in RECORDING_ACTIONS else subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
         except OSError as problem:
             print(f"Could not start Copilot action {action}: {problem}", file=sys.stderr)
 
-    def finish_dictation(self, instruction):
+    def finish_recording(self, instruction):
         if not self.busy() or self.process.stdin is None or self.process.stdin.closed:
             return
         try:
@@ -135,7 +146,7 @@ def notify_ready():
 
 
 def run(keyboard, actions):
-    gestures = Gestures(actions.start, actions.finish_dictation)
+    gestures = Gestures(actions.start, actions.finish_recording)
     connection = keyboard.x
     # Cinnamon's menu grabs Super. When the firmware sends Super before
     # Shift, the first F23 press and release can both go to the menu.
@@ -218,7 +229,7 @@ def main():
                 keyboard.close()
             except error.ConnectionClosedError:
                 pass
-        actions.finish_dictation("cancel")
+        actions.finish_recording("cancel")
     return 0
 
 
