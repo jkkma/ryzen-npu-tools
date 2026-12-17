@@ -51,4 +51,4 @@ These measurements predate the current multi-turn chat client. Both versions use
 - **Samples** — Each JSON case groups results by launcher and mode. For example, `tr_hot_short_wav.after_warm.wall_s.samples` contains the five timings behind the 384 ms figure. Each metric includes the sample count, minimum, maximum, mean and median.
 - **Gemma metrics** — `load_s` measures model loading in seconds, `ttft_ms` measures time to the first token in milliseconds, and `prefill_tps` and `decode_tps` report tokens per second.
 
-Run `sha256sum -c SHA256SUMS` in this directory to verify the original JSON. The [local comparison instructions](../../README.md#benchmarks) show how to compare one-shot and warm calls with your own recording.
+Run `sha256sum -c SHA256SUMS` in this directory to verify the original JSON. The [local comparison instructions](../../docs/usage.md#compare-transcription-modes) show how to compare one-shot and warm calls with your own recording.

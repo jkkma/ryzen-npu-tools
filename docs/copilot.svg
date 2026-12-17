@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img" aria-labelledby="title desc">
+  <title id="title">Explain a Linux error with the Copilot key</title>
+  <desc id="desc">Triple-tap the Copilot key and drag over a permission denied error in a terminal. A local Gemma explanation suggests checking the script's permissions.</desc>
+  <defs>
+    <linearGradient id="surface" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#142b3c"/>
+      <stop offset="1" stop-color="#0c1a29"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffb07a"/>
+      <stop offset="1" stop-color="#ed765c"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="360" fill="url(#surface)"/>
+  <!-- The gesture -->
+  <g font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="34" y="33" width="66" height="58" rx="12" fill="#081522" stroke="#6d8491" stroke-width="2"/>
+    <rect x="38" y="36" width="58" height="49" rx="9" fill="#e8eee9"/>
+    <path d="M54 58c3-8 9-8 12 0 3-8 9-8 12 0-3 8-9 8-12 0-3 8-9 8-12 0Z" fill="none" stroke="#172e3b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="121" cy="44" r="4" fill="#ffad7d"/>
+    <circle cx="133" cy="44" r="4" fill="#ffad7d"/>
+    <circle cx="145" cy="44" r="4" fill="#ffad7d"/>
+    <text x="120" y="69" fill="#f4f7f3" font-size="21" font-weight="650">Triple-tap Copilot</text>
+    <text x="120" y="91" fill="#abc0c4" font-size="15">then drag over the error</text>
+    <path d="M337 69c28 0 32 16 32 41" fill="none" stroke="#ffad7d" stroke-width="2" stroke-linecap="round"/>
+    <path d="m363 104 6 7 6-7" fill="none" stroke="#ffad7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- Terminal and selection -->
+  <rect x="34" y="122" width="374" height="194" rx="11" fill="#091521" stroke="#49616c" stroke-width="1.5"/>
+  <path d="M45 122h352a11 11 0 0 1 11 11v25H34v-25a11 11 0 0 1 11-11Z" fill="#223947"/>
+  <g fill="#92a9ac">
+    <circle cx="54" cy="140" r="4"/><circle cx="69" cy="140" r="4"/><circle cx="84" cy="140" r="4"/>
+  </g>
+  <text x="221" y="145" text-anchor="middle" fill="#c4d2d0" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15">Terminal</text>
+  <g font-family="ui-monospace, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="15">
+    <text x="53" y="193" fill="#8dcabb">$ <tspan fill="#e2ebe5">./deploy.sh</tspan></text>
+    <rect x="47" y="210" width="346" height="35" rx="4" fill="#4e7774" fill-opacity=".25" stroke="#81dcc5" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="54" y="233" fill="#e8f1e9">bash: ./deploy.sh: Permission denied</text>
+    <text x="53" y="279" fill="#8dcabb">$ <tspan fill="#b7cac7">_</tspan></text>
+  </g>
+  <path d="m366 239 3 29 7-8 6 12 5-3-6-11 10-1Z" fill="#f7faf2" stroke="#132c37" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Direction into the result -->
+  <path d="M418 217h23" fill="none" stroke="#83d8c5" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="m435 211 6 6-6 6" fill="none" stroke="#83d8c5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Result window -->
+  <g font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="451" y="39" width="315" height="277" rx="12" fill="#eef2eb"/>
+    <path d="M463 39h291a12 12 0 0 1 12 12v37H451V51a12 12 0 0 1 12-12Z" fill="#dce6df"/>
+    <text x="470" y="69" fill="#1c3940" font-size="17" font-weight="650">Screen explanation</text>
+    <path d="m741 57 10 10m0-10-10 10" stroke="#607b78" stroke-width="2" stroke-linecap="round"/>
+    <rect x="470" y="106" width="93" height="24" rx="12" fill="#cae6d9"/>
+    <circle cx="483" cy="118" r="3.5" fill="#338c75"/>
+    <text x="493" y="123" fill="#276453" font-size="13" font-weight="700">GEMMA</text>
+    <text x="470" y="159" fill="#1b3439" font-size="19">
+      <tspan x="470" dy="0">The shell couldn’t run</tspan>
+      <tspan x="470" dy="26">this script. Check its</tspan>
+      <tspan x="470" dy="26">permissions with</tspan>
+    </text>
+    <text x="470" y="244" fill="#244c4a" font-family="ui-monospace, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="16" font-weight="600">ls -l ./deploy.sh</text>
+    <path d="M451 265h315" stroke="#c9d8d0"/>
+    <rect x="605" y="276" width="65" height="28" rx="6" fill="#dce7e0"/>
+    <text x="637.5" y="295" text-anchor="middle" fill="#2f4e4d" font-size="14" font-weight="600">Close</text>
+    <rect x="680" y="276" width="65" height="28" rx="6" fill="url(#accent)"/>
+    <text x="712.5" y="295" text-anchor="middle" fill="#202f31" font-size="14" font-weight="700">Copy</text>
+  </g>
+</svg>

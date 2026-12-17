@@ -1,0 +1,57 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Linux checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check shell and Python syntax
+        run: |
+          dash -n npu-gemma
+          /usr/bin/python3 -X "pycache_prefix=$RUNNER_TEMP/pycache" -m py_compile \
+            npu-transcribe lib/gemma_chat.py copilot/*.py
+
+      - name: Build the prefetch helper
+        run: cc -std=c11 -O2 -pthread lib/npu-prefetch.c -o "$RUNNER_TEMP/npu-prefetch"
+
+      - name: Verify the benchmark checksum
+        working-directory: benchmarks/2026-12-15
+        run: sha256sum --check --strict SHA256SUMS
+
+      - name: Install Copilot test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cinnamon-desktop-data gir1.2-gtk-3.0 python3-gi python3-pil python3-xlib \
+            xauth xfonts-base xvfb
+
+      - name: Test Copilot on an isolated X display
+        run: |
+          command -v Xvfb
+          command -v xvfb-run
+          command -v xauth
+          /usr/bin/python3 - <<'PY'
+          from Xlib import X, XK, display
+          from gi.repository import Gio
+
+          schemas = Gio.SettingsSchemaSource.get_default()
+          for schema in ("org.cinnamon.desktop.keybindings", "org.cinnamon.desktop.keybindings.custom-keybinding"):
+              if schemas is None or schemas.lookup(schema, True) is None:
+                  raise SystemExit(f"Missing Cinnamon schema {schema}")
+          PY
+          /usr/bin/python3 -m unittest discover -v -s tests -p 'test_copilot*.py'
