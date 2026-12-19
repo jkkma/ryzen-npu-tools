@@ -70,38 +70,53 @@ def saved_binding():
     return cinnamon_settings(backup["id"]), backup
 
 
-def set_binding(settings, binding):
+def matches_saved_shortcut(settings, shortcuts, backup):
+    return (backup["id"] in shortcuts.get_strv("custom-list")
+            and settings.get_string("command") == backup["command"])
+
+
+def set_binding(settings, shortcuts, binding):
+    if not settings.set_strv("binding", binding):
+        raise RuntimeError("Cinnamon refused to update the Copilot shortcut")
+    Gio.Settings.sync()
+    if settings.get_strv("binding") != binding:
+        raise RuntimeError("Cinnamon did not save the Copilot shortcut")
+
     # Cinnamon watches custom-list, not each custom shortcut's binding.
     # Use the same refresh marker as Cinnamon Settings' KeybindingTable.py.
-    shortcuts = Gio.Settings.new(SHORTCUTS_SCHEMA)
     entries = shortcuts.get_strv("custom-list")
     if "__dummy__" in entries:
         entries.remove("__dummy__")
     else:
         entries.append("__dummy__")
-    if not settings.set_strv("binding", binding):
-        raise RuntimeError("Cinnamon refused to update the Copilot shortcut")
-    Gio.Settings.sync()
     if not shortcuts.set_strv("custom-list", entries):
         raise RuntimeError("Cinnamon refused to refresh its keyboard shortcuts")
     Gio.Settings.sync()
+    if shortcuts.get_strv("custom-list") != entries:
+        raise RuntimeError("Cinnamon did not save the keyboard shortcut refresh")
 
 
 def take_binding():
     settings, backup = saved_binding()
-    if (settings.get_string("command") != backup["command"]
-            or settings.get_strv("binding") != backup["binding"]):
+    shortcuts = Gio.Settings.new(SHORTCUTS_SCHEMA)
+    current = settings.get_strv("binding")
+    already_claimed = not current and CLAIM.exists()
+    if (not matches_saved_shortcut(settings, shortcuts, backup)
+            or (current != backup["binding"] and not already_claimed)):
         raise RuntimeError("The saved Cinnamon Copilot shortcut changed")
     CLAIM.touch()
-    set_binding(settings, [])
+    set_binding(settings, shortcuts, [])
 
 
 def restore_binding():
     if not CLAIM.exists():
         return
     settings, backup = saved_binding()
-    if settings.get_string("command") == backup["command"] and not settings.get_strv("binding"):
-        set_binding(settings, backup["binding"])
+    shortcuts = Gio.Settings.new(SHORTCUTS_SCHEMA)
+    if (matches_saved_shortcut(settings, shortcuts, backup)
+            and settings.get_strv("binding") in ([], backup["binding"])):
+        # A previous restore may have saved the binding but failed to refresh Cinnamon.
+        set_binding(settings, shortcuts, backup["binding"])
     CLAIM.unlink()
 
 

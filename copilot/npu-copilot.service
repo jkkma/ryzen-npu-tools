@@ -1,5 +1,6 @@
 [Unit]
 Description=Copilot key for local Ryzen NPU tools
+After=dbus.service dconf.service
 StartLimitIntervalSec=30s
 StartLimitBurst=3
 

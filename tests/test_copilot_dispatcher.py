@@ -38,7 +38,7 @@ with (Path.home() / "actions").open("a") as output:
 
 
 class CinnamonBindingTests(unittest.TestCase):
-    def test_take_and_restore_refresh_cinnamons_live_shortcuts(self):
+    def setUp(self):
         try:
             from gi.repository import Gio
         except ImportError:
@@ -52,30 +52,100 @@ class CinnamonBindingTests(unittest.TestCase):
 
         # Keep test settings off the user's session bus and desktop.
         backend = Gio.memory_settings_backend_new()
-        shortcuts = Gio.Settings.new_with_backend(manage.SHORTCUTS_SCHEMA, backend)
-        binding = Gio.Settings.new_with_backend_and_path(
+        self.shortcuts = Gio.Settings.new_with_backend(manage.SHORTCUTS_SCHEMA, backend)
+        self.binding = Gio.Settings.new_with_backend_and_path(
             manage.BINDING_SCHEMA, backend,
             "/org/cinnamon/desktop/keybindings/custom-keybindings/custom0/",
         )
-        original = ["<Super><Shift>XF86TouchpadOff"]
-        binding.set_strv("binding", original)
-        binding.set_string("command", str(manage.OCR))
-        shortcuts.set_strv("custom-list", ["custom0", "custom7"])
+        self.manage = manage
+        self.original = ["<Super><Shift>XF86TouchpadOff"]
+        self.command = str(manage.OCR)
+        self.binding.set_strv("binding", self.original)
+        self.binding.set_string("command", self.command)
+        self.shortcuts.set_strv("custom-list", ["custom0", "custom7"])
+        temporary = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.claim = temporary / "binding-active"
+        backup = {"id": "custom0", "command": self.command, "binding": self.original}
+        self.enterContext(patch.object(manage, "CLAIM", self.claim))
+        self.enterContext(patch.object(manage, "saved_binding", return_value=(self.binding, backup)))
+        self.enterContext(patch.object(Gio.Settings, "new", return_value=self.shortcuts))
+
+    def test_take_and_restore_refresh_cinnamons_live_shortcuts(self):
         live = []
-        shortcuts.connect("changed::custom-list", lambda *_: live.append(binding.get_strv("binding")))
-        backup = {"command": str(manage.OCR), "binding": original}
-        with (
-            tempfile.TemporaryDirectory() as tmp,
-            patch.object(manage, "CLAIM", Path(tmp) / "binding-active"),
-            patch.object(manage, "saved_binding", return_value=(binding, backup)),
-            patch.object(Gio.Settings, "new", return_value=shortcuts),
-        ):
-            manage.take_binding()
-            self.assertEqual(live, [[]])
-            self.assertEqual(shortcuts.get_strv("custom-list"), ["custom0", "custom7", "__dummy__"])
-            manage.restore_binding()
-            self.assertEqual(live, [[], original])
-            self.assertEqual(shortcuts.get_strv("custom-list"), ["custom0", "custom7"])
+        self.shortcuts.connect("changed::custom-list",
+                               lambda *_: live.append(self.binding.get_strv("binding")))
+        self.manage.take_binding()
+        self.assertTrue(self.claim.exists())
+        self.assertEqual(live, [[]])
+        self.assertEqual(self.shortcuts.get_strv("custom-list"), ["custom0", "custom7", "__dummy__"])
+        self.manage.restore_binding()
+        self.assertFalse(self.claim.exists())
+        self.assertEqual(live, [[], self.original])
+        self.assertEqual(self.shortcuts.get_strv("custom-list"), ["custom0", "custom7"])
+
+    def test_silently_failed_restore_can_recover_on_restart(self):
+        self.manage.take_binding()
+        with patch.object(self.binding, "set_strv", return_value=True):
+            with self.assertRaisesRegex(RuntimeError, "did not save the Copilot shortcut"):
+                self.manage.restore_binding()
+        self.assertTrue(self.claim.exists())
+        self.assertEqual(self.binding.get_strv("binding"), [])
+
+        self.manage.take_binding()
+        self.assertEqual(self.binding.get_strv("binding"), [])
+        self.manage.restore_binding()
+        self.assertEqual(self.binding.get_strv("binding"), self.original)
+        self.assertFalse(self.claim.exists())
+
+    def test_silently_failed_refresh_can_retry_restoration(self):
+        self.manage.take_binding()
+        with patch.object(self.shortcuts, "set_strv", return_value=True):
+            with self.assertRaisesRegex(RuntimeError, "did not save the keyboard shortcut refresh"):
+                self.manage.restore_binding()
+        self.assertTrue(self.claim.exists())
+        self.assertEqual(self.binding.get_strv("binding"), self.original)
+
+        self.manage.restore_binding()
+        self.assertEqual(self.shortcuts.get_strv("custom-list"), ["custom0", "custom7"])
+        self.assertFalse(self.claim.exists())
+
+    def test_unclaimed_empty_binding_stays_disabled(self):
+        self.binding.set_strv("binding", [])
+        with self.assertRaisesRegex(RuntimeError, "saved Cinnamon Copilot shortcut changed"):
+            self.manage.take_binding()
+        self.manage.restore_binding()
+        self.assertEqual(self.binding.get_strv("binding"), [])
+        self.assertFalse(self.claim.exists())
+
+    def test_changed_binding_is_left_alone(self):
+        self.manage.take_binding()
+        replacement = ["<Super>F12"]
+        self.binding.set_strv("binding", replacement)
+        with self.assertRaisesRegex(RuntimeError, "saved Cinnamon Copilot shortcut changed"):
+            self.manage.take_binding()
+        self.manage.restore_binding()
+        self.assertEqual(self.binding.get_strv("binding"), replacement)
+        self.assertFalse(self.claim.exists())
+
+    def test_changed_command_is_left_alone(self):
+        self.manage.take_binding()
+        self.binding.set_string("command", "/usr/bin/other-tool")
+        with self.assertRaisesRegex(RuntimeError, "saved Cinnamon Copilot shortcut changed"):
+            self.manage.take_binding()
+        self.manage.restore_binding()
+        self.assertEqual(self.binding.get_string("command"), "/usr/bin/other-tool")
+        self.assertEqual(self.binding.get_strv("binding"), [])
+        self.assertFalse(self.claim.exists())
+
+    def test_removed_shortcut_is_left_alone(self):
+        self.manage.take_binding()
+        self.shortcuts.set_strv("custom-list", ["custom7", "__dummy__"])
+        with self.assertRaisesRegex(RuntimeError, "saved Cinnamon Copilot shortcut changed"):
+            self.manage.take_binding()
+        self.manage.restore_binding()
+        self.assertEqual(self.shortcuts.get_strv("custom-list"), ["custom7", "__dummy__"])
+        self.assertEqual(self.binding.get_strv("binding"), [])
+        self.assertFalse(self.claim.exists())
 
 
 @unittest.skipUnless(X and shutil.which("Xvfb"), "requires python3-xlib and Xvfb")
