@@ -20,6 +20,8 @@ Cohere Transcribe 2 Nano transcribes the recording, then Gemma 4 E4B answers fro
 
 ## Benchmarks
 
+### Transcription
+
 On a **Ryzen AI 9 365**, reusing a loaded transcription model reduced median command time for a 12.4-second WAV from **1.661 s to 0.384 s**. The default supervisor keeps Cohere loaded for 60 seconds after a request. Every call still transcribes the recording again.
 
 | Synthetic recording | Start and stop model | Reuse loaded model | Time saved |
@@ -31,6 +33,24 @@ On a **Ryzen AI 9 365**, reusing a loaded transcription model reduced median com
 Times include CLI startup and exit, with model weights already in the Linux file cache. Each median uses three runs, except the warm 12.4-second WAV with five. The M4A includes conversion and uses verbose JSON. Transcript text matched between the measured modes. Measurements were made on Linux Mint 22.3 with XRT 2.25 and FastFlowLM 1.0.16.
 
 [Full benchmark report and raw data](benchmarks/2026-12-15/README.md) · [Compare modes on your own recording](docs/usage.md#compare-transcription-modes)
+
+### Copilot voice latency
+
+For short follow-ups and longer explanations, median time from releasing Copilot to the first audible reply fell from **5.027 s to 2.373 s (53%)** across six turns per version. Copilot now lets Gemma use multiple CPU cores for prompt processing and keeps the models loaded when you interrupt a reply.
+
+| Voice turn | Before | After | Time saved |
+| --- | ---: | ---: | ---: |
+| First question in a fresh session | 14.606 s | 6.777 s | 54% |
+| Short follow-up | 4.535 s | 2.092 s | 54% |
+| Longer explanation | 5.304 s | 2.551 s | 52% |
+| Counting aloud before interruption | 4.663 s | 2.018 s | 57% |
+| Follow-up after interrupting Gemma | 16.442 s | 1.655 s | 90% |
+
+Each row shows the median of three matched sessions per version on a **Ryzen AI 9 365** with FastFlowLM 1.0.18. Both versions used the same synthetic questions, Cohere Transcribe 2 Nano, Gemma 4 E4B and Qwen3-TTS. A virtual PipeWire speaker captured the first audible output. Under load, fresh starts sometimes exceeded 15 seconds and speech occasionally paused.
+
+In a separate interruption test, the time from pressing **Alt + Copilot** to the last audible sample fell from **365 ms to 23 ms (94%)**.
+
+[Measure voice latency on your machine](docs/usage.md#measure-voice-latency) · [Benchmark script](benchmarks/voice_latency.py)
 
 ## Copilot shortcuts
 
