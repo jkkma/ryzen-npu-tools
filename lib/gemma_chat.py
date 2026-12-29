@@ -124,8 +124,9 @@ def read_reply(response):
             message = json.loads(raw)["error"]["message"]
         except (ValueError, KeyError, TypeError):
             message = raw[:500] or f"HTTP {response.status}"
-        if "context" in message.lower():
-            message += " Use /save and /clear, or send a shorter message."
+        detail = message.lower()
+        if "context" in detail or ("-token limit" in detail and "rendered prompt" in detail):
+            message += " To free context space, use /save and /clear, or send a shorter message."
         raise ValueError(message)
     answer = []
     usage = {}

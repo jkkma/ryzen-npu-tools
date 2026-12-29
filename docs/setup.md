@@ -155,6 +155,17 @@ systemctl --user is-active npu-copilot.service
 
 The [installer](../copilot/manage.py) saves the original OCR shortcut, installs the app in `~/.local/opt/npu-copilot` and starts the user service now and at login. Double-tap Copilot to check the installation. The banner should read **Drag to translate**. Press **Esc** to dismiss it.
 
+#### Enable spoken replies
+
+Voice chat uses the same Gemma and Cohere models plus Qwen3-TTS CustomVoice (about 2.6 GiB). Use the full FastFlowLM 1.0.18 build with [Qwen3-TTS serving](https://github.com/ROCm/FastFlowLM/blob/v1.0.18/docs/docs/models/qwen3-tts.md). The earlier 1.0.16 instructions above cover the terminal tools. Install the speech model once as your regular user.
+
+```sh
+flm pull qwen3-tts:1.7b-customvoice
+flm list --filter installed
+```
+
+For an existing Copilot installation, rerun `/usr/bin/python3 copilot/manage.py install` from the updated checkout. In Cinnamon Sound Settings, choose the microphone and speakers or headphones. [Hold Alt and then Copilot](usage.md#talk-to-gemma) to try a question. If the shortcut is unavailable, check `journalctl --user -u npu-copilot.service -b` for an Alt shortcut conflict. The other gestures still work when another app owns that binding.
+
 <details>
 <summary>Change the language or enable Gemma 4 12B</summary>
 
@@ -181,7 +192,7 @@ To cancel a pending download, run `systemctl --user disable --now npu-copilot-mo
 <details>
 <summary>Restore the original OCR shortcut</summary>
 
-Run `systemctl --user stop npu-copilot.service` to restore the original shortcut for this session. To re-enable all four gestures, run `systemctl --user start npu-copilot.service`.
+Run `systemctl --user stop npu-copilot.service` to restore the original shortcut for this session. To re-enable the gestures, run `systemctl --user start npu-copilot.service`.
 
 To remove the integration and its download timer, run `/usr/bin/python3 ~/.local/opt/npu-copilot/manage.py uninstall`. The OCR app and downloaded models stay installed.
 

@@ -13,6 +13,8 @@ Triple-tap **Copilot** and drag over an error message to get an explanation with
 | **Triple-tap** | Drag over a chart, code snippet or error. Gemma explains the selection in a window with a **Copy** button. |
 | **Hold** | Wait for the recording notification, speak into the microphone, then release. Cohere transcribes your speech locally, copies it to the clipboard and pastes it into the focused app when safe. |
 | **Ctrl + hold** | Hold Ctrl, then hold Copilot to record the default audio output. On release, Cohere transcribes it locally and copies the text to the clipboard for manual pasting. |
+| **Alt + hold** | Ask Gemma a question through the microphone and hear a spoken answer. |
+| **Alt + tap** | Interrupt the current reply and forget the conversation. |
 
 Press **Esc** to cancel a selection. Explanations and translations leave the clipboard unchanged until you choose **Copy**.
 
@@ -21,6 +23,26 @@ Press **Esc** to cancel a selection. Explanations and translations leave the cli
 Playback capture requires PipeWire's PulseAudio compatibility service (`pipewire-pulse`). It uses the default output monitor to record the combined audio of apps playing through that output.
 
 [Enable the Copilot key](setup.md#enable-the-copilot-key) on Linux Mint Cinnamon with X11.
+
+### Talk to Gemma
+
+[Set up spoken replies](setup.md#enable-spoken-replies), then hold **left Alt first** and press and hold **Copilot**. Keep both keys down. When **Listening** appears, ask a question such as “What is the capital of Paraguay?” Release Copilot, then Alt. The first reply can take longer while all three models load.
+
+- **Follow up** by holding Alt + Copilot again and asking “What river is it on?” Pressing Alt + Copilot interrupts the current reply immediately. Keep holding to record your next question. Only fully played replies enter the conversation.
+- **Stop and clear** by holding Alt and tapping Copilot briefly. A different Copilot action also ends the voice session. After two minutes of inactivity the worker releases the models and clears its last four exchanges.
+- **Keep Alt down before pressing Copilot.** A plain hold starts dictation and may paste into the focused app. Voice chat leaves the clipboard and focused app alone. Recording starts after a 320 ms hold and stops on release or at the one-minute limit.
+
+Cohere transcribes your question, Gemma 4 E4B answers and Qwen3-TTS speaks through the default audio output. Qwen3-TTS runs the speech model (the talker) on the NPU. Its code predictor and audio decoder run on the CPU. The worker keeps speech and conversation history in memory. Status notifications omit your question and answer. Anyone near your speakers can hear the reply.
+
+#### Measure voice latency
+
+The optional [voice benchmark](../benchmarks/voice_latency.py) runs real models on the NPU. It uses Xvfb, a private D-Bus session and a private PipeWire server with synthetic speech and a virtual speaker. It requires Linux Mint 22 with WirePlumber 0.4, `pipewire-pulse`, `pulseaudio-utils`, FFmpeg with the `flite` filter, `xvfb`, `xauth` and `python3-xlib`. Close other NPU jobs before measuring.
+
+```sh
+/usr/bin/python3 benchmarks/voice_latency.py --runs 3
+```
+
+Each run starts a fresh dispatcher, asks about a favorite color, checks recall, requests a longer explanation and interrupts a count to ask about the color again. Output is CSV. Times start at key release and end at the first and last audible samples observed on the virtual speaker. The fourth reply stops after about 360 ms of speech, so its last sample measures the interruption point. Microphone readiness starts at key press and includes the hold threshold. Use `--app` to test a different Copilot directory with the same prompts. Audio stays in memory.
 
 ## Chat
 

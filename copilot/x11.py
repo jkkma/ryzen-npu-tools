@@ -94,6 +94,8 @@ class CopilotKeyboard:
             for locks in combinations(lock_masks, count)
         }
 
+        self.voice_grabs = {mask | X.Mod1Mask for mask in self.grabs
+                            if not mask & X.ControlMask}
         extension = self.x.query_extension("XKEYBOARD")
         if extension is None:
             raise RuntimeError("The X server has no XKB extension")
@@ -121,7 +123,7 @@ class CopilotKeyboard:
             self.x.sync()
             failures = [result.get_error() for result in attempts.values() if result.get_error()]
             if not failures:
-                return
+                break
             for mask, result in attempts.items():
                 if result.get_error() is None:
                     self.root.ungrab_key(self.keycode, mask)
@@ -129,6 +131,21 @@ class CopilotKeyboard:
             if time.monotonic() >= deadline or any(not isinstance(f, error.BadAccess) for f in failures):
                 raise RuntimeError("Another X11 client owns a Copilot chord")
             time.sleep(0.10)
+
+        # A desktop shortcut conflict should disable only voice. Never take
+        # just some lock variants of the chord.
+        voice = {mask: error.CatchError() for mask in self.voice_grabs}
+        for mask, result in voice.items():
+            self.root.grab_key(self.keycode, mask, False, X.GrabModeAsync,
+                               X.GrabModeAsync, onerror=result)
+        self.x.sync()
+        if any(result.get_error() for result in voice.values()):
+            for mask, result in voice.items():
+                if result.get_error() is None:
+                    self.root.ungrab_key(self.keycode, mask)
+            self.x.sync()
+            self.voice_grabs.clear()
+        self.grabs.update(self.voice_grabs)
 
     def copilot_down(self):
         # Only the F23 bit matters. A grab on Super can hide the accompanying

@@ -25,7 +25,8 @@ MODEL_UNITS = (MODEL_SERVICE, MODEL_TIMER)
 AUTOSTART = CONFIG / "autostart/npu-copilot.desktop"
 SAVED = STATE / "cinnamon-binding.json"
 CLAIM = STATE / "binding-active"
-FILES = ("dispatcher.py", "dictation.py", "screen.py", "x11.py", "manage.py", "defer_model.py")
+FILES = ("dispatcher.py", "dictation.py", "screen.py", "x11.py", "manage.py", "defer_model.py",
+         "voice.py", "voice_backend.py")
 AUTOSTART_ENTRY = """[Desktop Entry]
 Type=Application
 Name=NPU Copilot shortcuts

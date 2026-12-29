@@ -32,9 +32,9 @@ Times include CLI startup and exit, with model weights already in the Linux file
 
 [Full benchmark report and raw data](benchmarks/2026-12-15/README.md) · [Compare modes on your own recording](docs/usage.md#compare-transcription-modes)
 
-## Five shortcuts on one key
+## Copilot shortcuts
 
-The optional integration for **Cinnamon on X11** turns a laptop's Copilot key into five gestures. It uses the separately installed [NPU OCR](https://github.com/jkkma/npu-ocr) for selection and single-tap text recognition.
+The optional integration for **Cinnamon on X11** adds shortcuts to a laptop's Copilot key. It uses the separately installed [NPU OCR](https://github.com/jkkma/npu-ocr) for selection and single-tap text recognition.
 
 | Gesture | Action |
 | --- | --- |
@@ -43,6 +43,8 @@ The optional integration for **Cinnamon on X11** turns a laptop's Copilot key in
 | Triple-tap | Explain a selected error, chart, or code snippet. |
 | Hold | Dictate from the microphone into the focused app when safe. |
 | Ctrl + hold | Transcribe the default audio output to the clipboard. |
+| Alt + hold | [Talk to Gemma](docs/usage.md#talk-to-gemma) and hear the answer through your speakers or headphones. |
+| Alt + tap | Stop the reply and clear voice history. |
 
 [Enable the integration](docs/setup.md#enable-the-copilot-key) or explore [gesture behavior and limits](docs/usage.md#copilot-key-on-cinnamon). The terminal tools work independently of Cinnamon.
 

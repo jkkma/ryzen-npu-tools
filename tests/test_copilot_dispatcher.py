@@ -25,7 +25,16 @@ import sys
 
 name = Path(__file__).name
 with (Path.home() / "actions").open("a") as output:
-    if name == "dictation.py":
+    if name == "voice.py":
+        import signal
+        signal.signal(signal.SIGUSR1, signal.SIG_IGN)
+        output.write("voice\\n")
+        output.flush()
+        while command := sys.stdin.read(1):
+            output.write({"r": "follow-up", "s": "asked", "i": "interrupt"}[command] + "\\n")
+            output.flush()
+        output.write("clear\\n")
+    elif name == "dictation.py":
         action = {(): "dictate", ("--playback",): "playback"}[tuple(sys.argv[1:])]
         output.write(action + "\\n")
         output.flush()
@@ -159,7 +168,7 @@ class CopilotX11Tests(unittest.TestCase):
                 shutil.copyfile(SOURCE / name, app / name)
             ocr = home / ".local/bin/npu-ocr"
             ocr.parent.mkdir(parents=True)
-            for stub in (ocr, app / "screen.py", app / "dictation.py"):
+            for stub in (ocr, app / "screen.py", app / "dictation.py", app / "voice.py"):
                 stub.write_text(STUB, encoding="utf-8")
                 stub.chmod(0o755)
 
@@ -190,6 +199,7 @@ class CopilotX11Tests(unittest.TestCase):
             right_shift = connection.keysym_to_keycode(XK.string_to_keysym("Shift_R"))
             super_key = connection.keysym_to_keycode(XK.string_to_keysym("Super_L"))
             control = connection.keysym_to_keycode(XK.string_to_keysym("Control_L"))
+            alt = connection.keysym_to_keycode(XK.string_to_keysym("Alt_L"))
             num_lock = connection.keysym_to_keycode(XK.string_to_keysym("Num_Lock"))
 
             def key(event, code):
@@ -318,6 +328,43 @@ class CopilotX11Tests(unittest.TestCase):
                         performed(dispatcher, "stop")
                         tap(0.06)
                         performed(dispatcher, "ocr")
+
+                        # Pre-hold Alt, then release Alt first on a follow-up.
+                        key(X.KeyPress, alt)
+                        press()
+                        performed(dispatcher, "voice", idle=False)
+                        release()
+                        performed(dispatcher, "asked", idle=False)
+                        press()
+                        performed(dispatcher, "interrupt", idle=False)
+                        performed(dispatcher, "follow-up", idle=False)
+                        key(X.KeyRelease, alt)
+                        release()
+                        performed(dispatcher, "asked", idle=False)
+                        key(X.KeyPress, alt)
+                        tap(0.06)
+                        key(X.KeyRelease, alt)
+                        performed(dispatcher, "interrupt", "clear")
+                        time.sleep(0.35)
+                        performed(dispatcher)
+
+            # Conflicting Alt grabs must leave all original shortcuts usable.
+            root.ungrab_key(super_key, X.AnyModifier)
+            conflict = X.Mod1Mask | X.Mod4Mask | X.ShiftMask
+            root.grab_key(keycode, conflict, False, X.GrabModeAsync, X.GrabModeAsync)
+            connection.sync()
+            try:
+                with dispatching() as dispatcher:
+                    tap(0.06)
+                    performed(dispatcher, "ocr")
+                    key(X.KeyPress, alt)
+                    tap(0.42)
+                    key(X.KeyRelease, alt)
+                    time.sleep(0.35)
+                    performed(dispatcher)
+            finally:
+                root.ungrab_key(keycode, conflict)
+                connection.sync()
 
             for action in ("dictate", "playback"):
                 with self.subTest(cancel=action), dispatching() as dispatcher:

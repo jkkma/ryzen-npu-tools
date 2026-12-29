@@ -1,16 +1,39 @@
 """Regression tests for the installed npu-gemma, using the local NPU and python3-pexpect."""
+from io import BytesIO
+import json
 import os
 from pathlib import Path
 import re
 import secrets
 import subprocess
+import sys
 import tempfile
 import unittest
 
 import pexpect
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from gemma_chat import read_reply
+
 COMMAND = str(Path.home() / ".local/bin/npu-gemma")
 MODELS = Path(os.getenv("FLM_MODEL_PATH") or (Path.home() / ".local/share/fastflowlm")) / "models"
+
+
+class ReplyErrorTest(unittest.TestCase):
+    def test_context_advice(self):
+        for message, expected in [
+            ("Context length exceeded", True),
+            ("Request exceeds the 2048-token limit of backend 'flm': "
+             "rendered prompt has 3043 tokens (available output capacity: 0 tokens)", True),
+            ("Rate limit exceeded", False),
+        ]:
+            with self.subTest(message=message):
+                response = BytesIO(json.dumps({"error": {"message": message}}).encode())
+                response.status = 400
+                with self.assertRaises(ValueError) as error:
+                    read_reply(response)
+                self.assertTrue(str(error.exception).startswith(message))
+                self.assertEqual("/save and /clear" in str(error.exception), expected)
 
 
 class ChatTest(unittest.TestCase):

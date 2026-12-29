@@ -55,7 +55,7 @@ def stop_process(process, timeout=1):
             process.wait()
 
 
-def microphone_recorder():
+def microphone_recorder(*, voice=False):
     source = subprocess.run(
         ["/usr/bin/pactl", "get-default-source"],
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -66,6 +66,10 @@ def microphone_recorder():
         raise DictationError("No default microphone is available")
     if name.endswith(".monitor"):
         raise DictationError("Select a microphone in Sound Settings to start dictation")
+    if voice:
+        return [*RECORDER, "--client-name=Copilot Voice", "--stream-name=Ask Gemma",
+                "--property=node.dont-reconnect=true", "--property=node.dont-fallback=true",
+                "--device", name]
     return [*RECORDER, "--client-name=Copilot Dictation", "--stream-name=Microphone dictation",
             "--device", name]
 
@@ -108,12 +112,22 @@ def read_controls(fd, pending):
     return "stop" if pending.split(b"\n", 1)[0] == b"stop" else "cancel"
 
 
-def capture_audio(control, *, playback=False):
+def capture_audio(control, *, playback=False, listening=None):
     audio = bytearray()
     pending = bytearray()
-    command = playback_recorder() if playback else microphone_recorder()
+    if listening is not None:
+        # One byte per gesture edge. Leave any queued follow-up in the pipe.
+        def control_action():
+            return "stop" if os.read(control, 1) == b"s" else "cancel"
+
+        command = microphone_recorder(voice=True)
+    else:
+        def control_action():
+            return read_controls(control, pending)
+
+        command = playback_recorder() if playback else microphone_recorder()
     if select.select([control], [], [], 0)[0]:
-        action = read_controls(control, pending)
+        action = control_action()
         if action is not None:
             return audio if action == "stop" else None
     deadline = time.monotonic() + MAX_SECONDS
@@ -126,13 +140,16 @@ def capture_audio(control, *, playback=False):
             selector.register(recorder.stdout, selectors.EVENT_READ)
             os.set_blocking(recorder.stdout.fileno(), False)
             message = "Recording system playback" if playback else "Recording while you hold Copilot"
-            notification = notify(message, playback=playback)
+            if listening is not None:
+                listening("Listening · release Copilot to ask Gemma")
+            else:
+                notification = notify(message, playback=playback)
             while time.monotonic() < deadline:
                 events = selector.select(max(0, deadline - time.monotonic()))
                 stop = False
                 for key, _ in events:
                     if key.fileobj == control:
-                        action = read_controls(control, pending)
+                        action = control_action()
                         if action == "cancel":
                             return None
                         stop = action == "stop"
@@ -151,6 +168,8 @@ def capture_audio(control, *, playback=False):
                 if stop:
                     return audio
             mode = "Playback transcription" if playback else "Dictation"
+            if listening is not None:
+                mode = "Voice question"
             raise DictationError(f"{mode} reached the one-minute limit")
         finally:
             stop_process(recorder)

@@ -22,7 +22,7 @@ HOLD_DELAY = 0.32
 SHIFT_LEAD_MS = 120
 CHORD_WINDOW = 0.15
 CHORD_POLL = 0.01
-RECORDING_ACTIONS = {"dictate", "playback"}
+RECORDING_ACTIONS = {"dictate", "playback", "voice"}
 
 
 class Gestures:
@@ -55,12 +55,18 @@ class Gestures:
             and SHIFT_LEAD_MS <= (timestamp - self.shift_since) % (1 << 32) < (1 << 31)
         )
         control_held = bool(modifiers & X.ControlMask)
-        if control_held or shift_held:
+        alt_held = bool(modifiers & X.Mod1Mask)
+        if control_held or shift_held or alt_held:
             self.tap_count = 0
-        if shift_held:
+        if shift_held or (control_held and alt_held):
             self.hold_action = None
         else:
             self.hold_action = "playback" if control_held else "dictate"
+            if alt_held:
+                self.hold_action = "voice"
+                # Both tap and hold interrupt the answer. Only a confirmed
+                # hold may open the microphone.
+                self.run_action("interrupt")
             self.hold_deadline = now + HOLD_DELAY
 
     def release(self, now):
@@ -71,6 +77,8 @@ class Gestures:
         if self.hold_started:
             self.hold_started = False
             self.end_recording("stop")
+        elif self.hold_action == "voice":
+            self.run_action("reset")
         elif self.hold_action == "dictate":
             self.tap_count += 1
             if self.tap_count == 3:
@@ -98,17 +106,51 @@ class Gestures:
 class Actions:
     def __init__(self):
         self.process = None
+        self.voice = None
+
+    def close_voice(self):
+        if self.voice is None:
+            return
+        worker, self.voice = self.voice, None
+        worker.stdin.close()
+        # Wake blocked generation or playback. Before startup the closed
+        # control pipe alone is sufficient to prevent recording.
+        worker.send_signal(signal.SIGUSR1)
+        try:
+            worker.wait(timeout=4)
+        except subprocess.TimeoutExpired:
+            worker.kill()
+            worker.wait()
 
     def busy(self):
+        if self.voice is not None and self.voice.poll() is not None:
+            self.voice.stdin.close()
+            self.voice = None
         if self.process is not None and self.process.poll() is not None:
             self.process = None
         return self.process is not None
 
     def start(self, action):
+        if action == "reset":
+            self.close_voice()
+            return
         if self.busy():
             return
+        if action in ("voice", "interrupt") and self.voice is not None:
+            try:
+                self.voice.stdin.write(b"i" if action == "interrupt" else b"r")
+                self.voice.send_signal(signal.SIGUSR1)
+                return
+            except BrokenPipeError:
+                self.close_voice()
+        if action == "interrupt":
+            return
+        if action != "voice":
+            self.close_voice()
         if action == "ocr":
             command = [Path.home() / ".local/bin/npu-ocr"]
+        elif action == "voice":
+            command = [sys.executable, APP / "voice.py"]
         elif action in RECORDING_ACTIONS:
             command = [sys.executable, APP / "dictation.py"]
             if action == "playback":
@@ -116,16 +158,27 @@ class Actions:
         else:
             command = [sys.executable, APP / "screen.py", action]
         try:
-            self.process = subprocess.Popen(
+            child = subprocess.Popen(
                 command,
                 stdin=subprocess.PIPE if action in RECORDING_ACTIONS else subprocess.DEVNULL,
+                bufsize=0,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
+            if action == "voice":
+                self.voice = child
+            else:
+                self.process = child
         except OSError as problem:
             print(f"Could not start Copilot action {action}: {problem}", file=sys.stderr)
 
     def finish_recording(self, instruction):
+        if self.voice is not None:
+            try:
+                self.voice.stdin.write(b"s")
+            except BrokenPipeError:
+                self.close_voice()
+            return
         if not self.busy() or self.process.stdin is None or self.process.stdin.closed:
             return
         try:
@@ -186,7 +239,7 @@ def run(keyboard, actions):
         gestures.advance(now)
         deadline = gestures.next_deadline()
         delay = None if deadline is None else max(0, deadline - now)
-        if actions.busy():
+        if actions.busy() or actions.voice is not None:
             delay = 0.2 if delay is None else min(delay, 0.2)
         if chord is not None:
             delay = CHORD_POLL if delay is None else min(delay, CHORD_POLL)
@@ -206,6 +259,8 @@ def main():
                       help="test the key grab and release it immediately")
     args = parser.parse_args()
     signal.signal(signal.SIGTERM, terminate)
+    # Ignore wakeups across exec until the voice worker installs its handler.
+    signal.signal(signal.SIGUSR1, signal.SIG_IGN)
     keyboard = None
     actions = Actions()
     try:
@@ -214,6 +269,8 @@ def main():
             print(f"X11 Copilot chord available at keycode {keyboard.keycode}")
             return 0
         keyboard.grab(seconds=3 if not args.check_grabs else 0)
+        if not keyboard.voice_grabs:
+            print("Alt+Copilot unavailable: check for conflicting X11 shortcuts", file=sys.stderr)
         print(f"Listening for the Copilot chord at keycode {keyboard.keycode}", flush=True)
         if not args.check_grabs:
             notify_ready()
@@ -229,6 +286,7 @@ def main():
                 keyboard.close()
             except error.ConnectionClosedError:
                 pass
+        actions.close_voice()
         actions.finish_recording("cancel")
     return 0
 
