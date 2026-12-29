@@ -45,6 +45,9 @@ The optional integration for **Cinnamon on X11** adds shortcuts to a laptop's Co
 | Ctrl + hold | Transcribe the default audio output to the clipboard. |
 | Alt + hold | [Talk to Gemma](docs/usage.md#talk-to-gemma) and hear the answer through your speakers or headphones. |
 | Alt + tap | Stop the reply and clear voice history. |
+| Esc | Cancel a screen selection. |
+
+For both voice shortcuts, hold **left Alt** before pressing **Copilot**. To interrupt Gemma and ask a follow-up, hold **Alt + Copilot** again while Gemma is speaking. Wait for **Listening**, then speak and release Copilot. Voice history clears automatically after **two minutes of inactivity**.
 
 [Enable the integration](docs/setup.md#enable-the-copilot-key) or explore [gesture behavior and limits](docs/usage.md#copilot-key-on-cinnamon). The terminal tools work independently of Cinnamon.
 
