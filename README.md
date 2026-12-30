@@ -46,11 +46,29 @@ For short follow-ups and longer explanations, median time from releasing Copilot
 | Counting aloud before interruption | 4.663 s | 2.018 s | 57% |
 | Follow-up after interrupting Gemma | 16.442 s | 1.655 s | 90% |
 
-Each row shows the median of three matched sessions per version on a **Ryzen AI 9 365** with FastFlowLM 1.0.18. Both versions used the same synthetic questions, Cohere Transcribe 2 Nano, Gemma 4 E4B and Qwen3-TTS. A virtual PipeWire speaker captured the first audible output. Under load, fresh starts sometimes exceeded 15 seconds and speech occasionally paused.
+Each row shows the median of three matched sessions per version on a **Ryzen AI 9 365** with FastFlowLM 1.0.18. Both versions used the same synthetic questions, Cohere Transcribe 2 Nano, Gemma 4 E4B and Qwen3-TTS. A virtual PipeWire speaker captured the first audible output.
 
 In a separate interruption test, the time from pressing **Alt + Copilot** to the last audible sample fell from **365 ms to 23 ms (94%)**.
 
-[Measure voice latency on your machine](docs/usage.md#measure-voice-latency) · [Benchmark script](benchmarks/voice_latency.py)
+Copilot now also loads the three models side by side while you speak and holds back a little speech before playing it. A later comparison with the version above measured the first question of a fresh conversation:
+
+| First question | Conditions | Before | After | Time saved |
+| --- | --- | ---: | ---: | ---: |
+| 4.5 s long | Model files not in the Linux file cache | 7.83 s | 1.93 s | 75% |
+| 4.5 s long | Shortly after an earlier conversation | 2.18 s | 1.85 s | 15% |
+| 4.5 s long | Same, with six busy CPU workers | 5.22 s | 3.67 s | 30% |
+| 1.9 s long | Model files not in the Linux file cache | 10.42 s | 4.30 s | 59% |
+| 1.9 s long | Shortly after an earlier conversation | 4.56 s | 3.52 s | 23% |
+| 1.9 s long | Same, with six busy CPU workers | 7.52 s | 5.76 s | 23% |
+
+Each row shows medians of four fresh starts per version, with the optional [prefetch helper](docs/setup.md#install) installed. Uncached starts are slower without it. A shorter question leaves less time to load the models, so its answer takes longer. Shortly after an earlier conversation, about two-thirds of the model files were still cached. Error handling for an audio player that can't start changed after these measurements. Normal playback did not.
+
+The same comparison ran seven-question conversations, four per version with the six busy workers and two per version without:
+
+- **Pauses:** with the busy workers, 17 of 28 replies had playback gaps before, up to 148 ms long. None of 28 did after. Without them, neither version had gaps in 14 replies. Under heavier load, a long reply [can still pause](docs/usage.md#talk-to-gemma).
+- **Follow-ups:** answers now start about 0.25 s later without load and 0.8 s later with the busy workers, because of the speech held back. In a later check with the busy workers, one long reply started about 3 s later.
+
+[Measure voice latency on your machine](docs/usage.md#measure-voice-latency) · [Latency benchmark](benchmarks/voice_latency.py) · [Cold start and pause benchmark](benchmarks/voice_speech_bench.py)
 
 ## Copilot shortcuts
 

@@ -26,13 +26,17 @@ Playback capture requires PipeWire's PulseAudio compatibility service (`pipewire
 
 ### Talk to Gemma
 
-[Set up spoken replies](setup.md#enable-spoken-replies), then hold **left Alt first** and press and hold **Copilot**. Keep both keys down. When **Listening** appears, ask a question such as “What is the capital of Paraguay?” Release Copilot, then Alt. The first reply can take longer while all three models load.
+[Set up spoken replies](setup.md#enable-spoken-replies), then hold **left Alt first** and press and hold **Copilot**. Keep both keys down. When **Listening** appears, ask a question such as “What is the capital of Paraguay?” Release Copilot, then Alt. The models start loading as soon as recording is triggered, so the first reply of a conversation takes longer than follow-ups.
 
 - **Follow up** by holding Alt + Copilot again and asking “What river is it on?” Pressing Alt + Copilot interrupts the current reply immediately. Keep holding to record your next question. Only fully played replies enter the conversation.
 - **Stop and clear** by holding Alt and tapping Copilot briefly. A different Copilot action also ends the voice session. After two minutes of inactivity the worker releases the models and clears its last four exchanges.
 - **Keep Alt down before pressing Copilot.** A plain hold starts dictation and may paste into the focused app. Voice chat leaves the clipboard and focused app alone. Recording starts after a 320 ms hold and stops on release or at the one-minute limit.
 
 Cohere transcribes your question, Gemma 4 E4B answers and Qwen3-TTS speaks through the default audio output. Qwen3-TTS runs the speech model (the talker) on the NPU. Its code predictor and audio decoder run on the CPU. The worker keeps speech and conversation history in memory. Status notifications omit your question and answer. Anyone near your speakers can hear the reply.
+
+Each model runs in its own local process, so all three load side by side. Copilot waits until all three have loaded, then sends them one request at a time, because separate processes that load or run at once can stall the NPU. If a process fails, or Copilot can't confirm that an interrupted request has left the NPU, it shows an error and stops all three. The next question then loads the models in a single process, which Copilot keeps using until the conversation ends.
+
+To prevent pauses mid-sentence, Copilot holds back some generated speech before it starts playing. When speech arrives comfortably faster than it plays, that is about 0.6 seconds. On a busy computer it is at least 1.3 seconds, and more for a long reply if speech arrives slower than it plays. Copilot stops building this reserve about four seconds after requesting the speech. A long reply can therefore still pause if other programs keep the processor at its heat or power limit.
 
 #### Measure voice latency
 
@@ -43,6 +47,17 @@ The optional [voice benchmark](../benchmarks/voice_latency.py) runs real models 
 ```
 
 Each run starts a fresh dispatcher, asks about a favorite color, checks recall, requests a longer explanation and interrupts a count to ask about the color again. Output is CSV. Times start at key release and end at the first and last audible samples observed on the virtual speaker. The fourth reply stops after about 360 ms of speech, so its last sample measures the interruption point. Microphone readiness starts at key press and includes the hold threshold. Use `--app` to test a different Copilot directory with the same prompts. Audio stays in memory.
+
+[`voice_speech_bench.py`](../benchmarks/voice_speech_bench.py) runs in the same kind of isolated session and also measures cold starts and pauses during speech. To compare two versions, export the older one:
+
+```sh
+mkdir -p /tmp/copilot-before
+git archive bff5539 copilot | tar -x -C /tmp/copilot-before
+/usr/bin/python3 benchmarks/voice_speech_bench.py e2e --runs 2 --cache-mode cold --no-warmup \
+  --compare-app /tmp/copilot-before/copilot --verify-recall --output cold.json
+```
+
+`--cache-mode cold` drops only the voice models' files from the Linux file cache. Use `--cache-mode hot --stress-cpu 6` to measure with cached files and six busy CPU workers. The two versions swap places after every pair, so use an even number of runs. The command fails if a spoken recall check doesn't match. It reports playback gaps, meaning at least 15 ms of digital silence inside a reply, separately from natural pauses at punctuation, where the generated voice still contains faint noise. The `backend` command profiles FastFlowLM with all models in a single process, not Copilot's usual three.
 
 ## Chat
 
@@ -99,7 +114,7 @@ Each call transcribes the file again and answers one question. It shares no hist
 | `FLM_GEMMA_CONTEXT` | `32768` | Token budget shared by chat history, attachments and the reply. Also applies to `--ask`. |
 | `NPU_TRANSCRIBE_IDLE_SECONDS` | `60` | Idle lifetime for the transcription process. Set to `0` for one-shot use. |
 | `NPU_TRANSCRIBE_PARALLEL_ASK` | `1` | Allow Gemma to start while transcription runs when enough memory is available. |
-| `NPU_PREFETCH` | `1` | Use the prefetch helper if installed. |
+| `NPU_PREFETCH` | `1` | Use the prefetch helper if installed. Voice chat also reads its speech model ahead. Set to `0` to turn both off. |
 | `NPU_TCMALLOC` | `1` | Use the optional tcmalloc library for Gemma when available. |
 
 ## Compare transcription modes
